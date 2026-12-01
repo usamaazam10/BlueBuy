@@ -7,6 +7,7 @@ import { AnnouncementBar } from '@/components/layout/announcement-bar';
 import { SiteSettingsRuntime } from '@/components/layout/site-settings-runtime';
 import { WhatsAppButton } from '@/components/common/whatsapp-button';
 import { AnalyticsTracker } from '@/components/analytics/analytics-tracker';
+import { MetaPixel } from '@/components/analytics/meta-pixel';
 
 /**
  * Renders the public storefront chrome (skip link, sticky navbar, footer) around
@@ -40,6 +41,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <AnalyticsTracker />
+      <MetaPixel />
       <div className="flex min-h-screen flex-col">
         <AnnouncementBar />
         <Navbar />

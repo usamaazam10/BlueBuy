@@ -20,8 +20,8 @@
  *
  * On Do Not Track: DNT signals object to *cross-site* tracking. These are
  * first-party, non-identifying counters with no profile, no cookie and no
- * third-party recipient, so the signal is not consulted. If BlueBuy ever adds a
- * cross-site pixel, that decision must be revisited.
+ * third-party recipient, so the signal is not consulted. The Meta Pixel
+ * (`./meta-pixel.ts`) is separate and *is* cross-site.
  */
 import { AnalyticsRepository } from '@/repositories/analytics.repository';
 import { isFirebaseConfigured } from '@/firebase';
