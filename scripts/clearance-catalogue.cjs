@@ -298,8 +298,9 @@ const BUNDLES = [
     title: 'Kids Fun Combo – Bubble Gun + LCD Writing Tablet',
     // Campaign focus product. Copy follows the operating guide's landing-page
     // structure (outcome → what's included → why → how to use → delivery &
-    // payment) and states only facts already on the component listings —
-    // nothing about batteries, bubble liquid or age until it is confirmed.
+    // payment) and states only confirmed facts: the component listings plus the
+    // owner's confirmation on 7 Dec 2026 (2 × AA not included, bubble liquid
+    // included, ages 3+). Tablet stylus/battery details are still unconfirmed.
     shortDescription:
       'Active bubble play and calm drawing time in one order: 1 × Bubble Gun + 1 × 8.5-inch LCD Writing Tablet, for less than buying them separately.',
     description: [
@@ -307,6 +308,7 @@ const BUNDLES = [
       '',
       "What's in the box",
       '• 1 × Bubble Gun Toy — releases a stream of bubbles with a simple, easy-to-use design',
+      '• Bubble liquid — included, so play can start as soon as it arrives',
       '• 1 × 8.5-inch LCD Writing Tablet — write or draw, then clear the whole screen with one touch',
       '',
       'Why families pick this combo',
@@ -319,6 +321,10 @@ const BUNDLES = [
       'How to use the tablet',
       'Write or draw on the screen, then press the erase button to clear it and start again.',
       '',
+      'Good to know',
+      '• Suitable for ages 3+',
+      '• The Bubble Gun runs on 2 × AA batteries (not included) — keep a pair ready for the day it arrives',
+      '',
       'Delivery & payment',
       '• Flat PKR 250 delivery, shown before you place your order',
       '• Cash on delivery — no card details needed',
@@ -329,10 +335,14 @@ const BUNDLES = [
     tags: [
       'Bubble Gun + 8.5-inch LCD Writing Tablet',
       'Outdoor play and quiet drawing time in one order',
+      'Bubble liquid included · ages 3+',
       'Ready-made gift for birthdays and Eid',
       'Bundle price — less than buying separately',
     ],
     specifications: [
+      { label: 'Age', value: '3+' },
+      { label: 'Bubble Gun power', value: '2 × AA batteries (not included)' },
+      { label: 'Bubble liquid', value: 'Included' },
       { label: 'Tablet screen', value: '8.5-inch LCD writing surface' },
       { label: 'Erasing', value: 'One-touch erase button' },
       { label: 'Best for', value: 'Outdoor play, parties, drawing and handwriting practice' },
