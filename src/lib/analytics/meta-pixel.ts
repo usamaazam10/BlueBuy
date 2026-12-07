@@ -60,14 +60,49 @@ function ensurePixel(): Fbq | null {
 /**
  * Sends a standard Meta event (`PageView`, `ViewContent`, `AddToCart`, …).
  * Fire-and-forget: any failure is swallowed so it can never break the page.
+ *
+ * `eventId` is Meta's deduplication key — pass something stable (e.g. the order
+ * number for `Purchase`) so a repeated call is counted once.
  */
-export function trackMetaEvent(event: string, params?: Record<string, unknown>): void {
+export function trackMetaEvent(
+  event: string,
+  params?: Record<string, unknown>,
+  eventId?: string
+): void {
   try {
     const fbq = ensurePixel();
     if (!fbq) return;
-    if (params) fbq('track', event, params);
+    if (eventId) fbq('track', event, params ?? {}, { eventID: eventId });
+    else if (params) fbq('track', event, params);
     else fbq('track', event);
   } catch {
     // Tracking must never break the storefront.
   }
+}
+
+/** A cart/catalogue line in Meta's `contents` shape. */
+interface MetaContent {
+  id: string;
+  quantity: number;
+  item_price?: number;
+}
+
+/**
+ * Standard e-commerce parameters for Meta events. `content_ids` match the
+ * Firestore product id, so a Meta catalogue keyed on the same ids can match
+ * events to products for dynamic ads. Carries no personal data.
+ */
+export function metaCommerceParams(
+  contents: MetaContent[],
+  value: number,
+  currency: string
+): Record<string, unknown> {
+  return {
+    content_type: 'product',
+    content_ids: contents.map((line) => line.id),
+    contents,
+    num_items: contents.reduce((sum, line) => sum + line.quantity, 0),
+    value,
+    currency,
+  };
 }

@@ -6,6 +6,7 @@ import { AlertCircle, ArrowLeft, Loader2, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/context/cart-context';
 import { usePlaceOrder } from '@/hooks/queries';
 import { track } from '@/lib/analytics/tracker';
+import { metaCommerceParams, trackMetaEvent } from '@/lib/analytics/meta-pixel';
 import { useCurrency } from '@/hooks/use-currency';
 import { Container } from '@/components/layout/container';
 import { Button } from '@/components/ui/button';
@@ -131,6 +132,21 @@ export function CheckoutView() {
       // Tracked before `clear()`, which empties `items`. Carries only the order
       // value and line count — never the customer's details.
       track('checkout_completed', { quantity: items.length, value: order.total });
+      // A placed cash-on-delivery order, not collected cash. The order number is
+      // the dedup key, so a re-render or retry can't count it twice.
+      trackMetaEvent(
+        'Purchase',
+        metaCommerceParams(
+          order.items.map((line) => ({
+            id: line.productId,
+            quantity: line.quantity,
+            item_price: line.unitPrice,
+          })),
+          order.total,
+          order.currency
+        ),
+        order.id
+      );
       clear();
       setPlacedOrder(order);
       // Scroll to top so the success screen is in view.

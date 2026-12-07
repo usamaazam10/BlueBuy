@@ -19,6 +19,7 @@
  */
 import * as React from 'react';
 import { track } from '@/lib/analytics/tracker';
+import { metaCommerceParams, trackMetaEvent } from '@/lib/analytics/meta-pixel';
 import type { CartAddable, CartItem, CartTotals, PricingConfig } from '@/types/cart';
 import { calculateTotals, countItems } from '@/lib/cart/pricing';
 import { DEFAULT_PRICING_CONFIG } from '@/lib/cart/config';
@@ -197,6 +198,17 @@ export function CartProvider({ children, config = DEFAULT_PRICING_CONFIG }: Cart
           quantity,
           value: product.price * quantity,
         });
+        // Out-of-stock adds are rejected by the reducer, so they aren't sent to Meta.
+        if (product.stock > 0) {
+          trackMetaEvent('AddToCart', {
+            ...metaCommerceParams(
+              [{ id: product.id, quantity, item_price: product.price }],
+              product.price * quantity,
+              product.currency ?? 'USD'
+            ),
+            content_name: product.title,
+          });
+        }
       },
       removeItem: (id) => {
         const removed = state.items.find((item) => item.id === id);

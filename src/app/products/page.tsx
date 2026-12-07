@@ -2,6 +2,10 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Container } from '@/components/layout/container';
 import { ProductsView } from '@/components/product/products-view';
+import { CatalogSeed } from '@/components/product/catalog-seed';
+import { ProductsStaticList } from '@/components/product/products-static-list';
+import { getRawCatalog, getStoreCatalog } from '@/lib/server/catalog';
+import { sortProducts } from '@/lib/catalog-sort';
 import { absoluteUrl } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -11,7 +15,10 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl('/products/') },
 };
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  // Read once per build (memoised) and shared with the product pages.
+  const [raw, catalog] = await Promise.all([getRawCatalog(), getStoreCatalog()]);
+
   return (
     <Container className="py-12 sm:py-16">
       <header className="mb-10 flex max-w-2xl flex-col gap-3">
@@ -24,9 +31,11 @@ export default function ProductsPage() {
         </p>
       </header>
 
-      <Suspense fallback={<div className="text-muted-foreground py-16">Loading products…</div>}>
-        <ProductsView />
-      </Suspense>
+      <CatalogSeed products={raw.products} categories={raw.categories} brands={raw.brands}>
+        <Suspense fallback={<ProductsStaticList products={sortProducts(catalog, 'featured')} />}>
+          <ProductsView />
+        </Suspense>
+      </CatalogSeed>
     </Container>
   );
 }

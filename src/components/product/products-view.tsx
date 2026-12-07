@@ -4,45 +4,14 @@ import * as React from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { useStoreProducts, useStoreCategories, useStoreBrands } from '@/hooks/queries';
-import type { StoreProduct } from '@/types/store';
 import { BLUEBUY_COLLECTION, isCollectionProduct, isOwnLabelBrand } from '@/lib/collection';
 import { cn } from '@/lib/utils';
 import { track } from '@/lib/analytics/tracker';
 import { ProductGrid } from './product-grid';
 import { ProductGridSkeleton } from './product-grid-skeleton';
 import { ErrorState } from '@/components/common/error-state';
+import { SORT_OPTIONS, sortProducts, type SortKey } from '@/lib/catalog-sort';
 import { EmptyState } from '@/components/common/empty-state';
-
-type SortKey = 'featured' | 'newest' | 'price-asc' | 'price-desc';
-
-const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: 'featured', label: 'Featured' },
-  { value: 'newest', label: 'Newest' },
-  { value: 'price-asc', label: 'Price: Low to High' },
-  { value: 'price-desc', label: 'Price: High to Low' },
-];
-
-/** Sort a copy of the list by the selected key (never mutates the input). */
-function sortProducts(products: StoreProduct[], sort: SortKey): StoreProduct[] {
-  const sorted = [...products];
-  switch (sort) {
-    case 'price-asc':
-      sorted.sort((a, b) => a.price - b.price);
-      break;
-    case 'price-desc':
-      sorted.sort((a, b) => b.price - a.price);
-      break;
-    case 'newest':
-      sorted.sort((a, b) => b.createdAtMs - a.createdAtMs);
-      break;
-    case 'featured':
-      sorted.sort(
-        (a, b) => Number(b.featured) - Number(a.featured) || b.createdAtMs - a.createdAtMs
-      );
-      break;
-  }
-  return sorted;
-}
 
 export function ProductsView() {
   const searchParams = useSearchParams();

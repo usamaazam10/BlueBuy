@@ -17,6 +17,7 @@ import { SectionTitle } from '@/components/common/section-title';
 import { TrustSignals } from '@/components/common/trust-signals';
 import { BLUEBUY_COLLECTION, isCollectionProduct } from '@/lib/collection';
 import { track } from '@/lib/analytics/tracker';
+import { metaCommerceParams, trackMetaEvent } from '@/lib/analytics/meta-pixel';
 
 const BADGE_VARIANT = {
   Sale: 'sale',
@@ -70,7 +71,24 @@ export function ProductDetail({ slug, initialProduct, initialRelated }: ProductD
       brandId: product.brandId,
       value: product.price,
     });
-  }, [product?.id, product?.title, product?.categoryId, product?.brandId, product?.price]);
+    trackMetaEvent('ViewContent', {
+      ...metaCommerceParams(
+        [{ id: product.id, quantity: 1, item_price: product.price }],
+        product.price,
+        product.currency
+      ),
+      content_name: product.title,
+      content_category: product.categoryName,
+    });
+  }, [
+    product?.id,
+    product?.title,
+    product?.categoryId,
+    product?.categoryName,
+    product?.brandId,
+    product?.price,
+    product?.currency,
+  ]);
 
   const outOfStock = product.stock <= 0;
   const lowStock = product.stock > 0 && product.stock <= 5;

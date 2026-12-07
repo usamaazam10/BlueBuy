@@ -24,6 +24,7 @@ import {
 } from '@/repositories';
 import { toStoreProducts } from '@/lib/mappers/store';
 import type { StoreProduct } from '@/types/store';
+import type { Product, Category, Brand } from '@/types/models';
 import type {
   SiteSettings,
   Homepage,
@@ -169,13 +170,41 @@ export function getCmsContent(): Promise<BuildTimeCms> {
   return cmsPromise;
 }
 
-async function loadCatalog(): Promise<StoreProduct[]> {
-  // Products are required; categories/brands only enrich display names, and
-  // site settings only supply the display currency for prerendered prices/JSON-LD.
-  const [products, categories, brands, settings] = await Promise.all([
+/** The raw catalogue documents, exactly as the storefront's query hooks cache them. */
+export interface RawCatalog {
+  products: Product[];
+  categories: Category[];
+  brands: Brand[];
+}
+
+let rawCatalogPromise: Promise<RawCatalog> | null = null;
+
+async function loadRawCatalog(): Promise<RawCatalog> {
+  // Products are required; categories/brands only enrich display names.
+  const [products, categories, brands] = await Promise.all([
     ProductRepository.listActive(),
     safeList(() => CategoryRepository.listActive(), 'categories'),
     safeList(() => BrandRepository.listActive(), 'brands'),
+  ]);
+  // Seeded into a Client Component's query cache by `/products` — see `toPlainDates`.
+  return toPlainDates({ products, categories, brands });
+}
+
+/**
+ * Active products, categories and brands as plain documents, read once per build.
+ *
+ * `/products` seeds these into React Query so the interactive list renders the
+ * moment it hydrates, instead of waiting seconds for Firestore's first response.
+ */
+export function getRawCatalog(): Promise<RawCatalog> {
+  if (!rawCatalogPromise) rawCatalogPromise = loadRawCatalog();
+  return rawCatalogPromise;
+}
+
+async function loadCatalog(): Promise<StoreProduct[]> {
+  // Site settings only supply the display currency for prerendered prices/JSON-LD.
+  const [{ products, categories, brands }, settings] = await Promise.all([
+    getRawCatalog(),
     getSiteSettings(),
   ]);
   return toStoreProducts(products, categories, brands, settings?.currency);
