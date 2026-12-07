@@ -296,9 +296,57 @@ const BUNDLES = [
   {
     slug: 'kids-fun-combo-bubble-gun-lcd-writing-tablet',
     title: 'Kids Fun Combo – Bubble Gun + LCD Writing Tablet',
+    // Campaign focus product. Copy follows the operating guide's landing-page
+    // structure (outcome → what's included → why → how to use → delivery &
+    // payment) and states only facts already on the component listings —
+    // nothing about batteries, bubble liquid or age until it is confirmed.
     shortDescription:
-      '1 × Bubble Gun Toy and 1 × 8.5-inch LCD Writing Tablet, together for less than buying them separately.',
-    description: `Two kids' favourites in one order: 1 × Bubble Gun Toy and 1 × 8.5-inch LCD Writing Tablet. Both items are shown in the photos. ${SALE_NOTE}`,
+      'Active bubble play and calm drawing time in one order: 1 × Bubble Gun + 1 × 8.5-inch LCD Writing Tablet, for less than buying them separately.',
+    description: [
+      "One order, two kinds of fun. The Bubble Gun gets kids playing outdoors — in the garden, at the park or at a birthday party — and the 8.5-inch LCD Writing Tablet keeps them busy drawing, doodling and practising handwriting when it's time to sit down.",
+      '',
+      "What's in the box",
+      '• 1 × Bubble Gun Toy — releases a stream of bubbles with a simple, easy-to-use design',
+      '• 1 × 8.5-inch LCD Writing Tablet — write or draw, then clear the whole screen with one touch',
+      '',
+      'Why families pick this combo',
+      '• Two kinds of play: active outdoor fun plus quiet drawing and writing time',
+      '• Reusable writing surface — doodles, spellings and sums without using up paper',
+      '• Slim, lightweight tablet that slips into a school bag',
+      '• An easy gift for birthdays, Eid or a play date — two presents in one parcel',
+      '• Costs less than buying both items separately',
+      '',
+      'How to use the tablet',
+      'Write or draw on the screen, then press the erase button to clear it and start again.',
+      '',
+      'Delivery & payment',
+      '• Flat PKR 250 delivery, shown before you place your order',
+      '• Cash on delivery — no card details needed',
+      '• Questions before you order? Message us and we will help.',
+      '',
+      SALE_NOTE,
+    ].join('\n'),
+    tags: [
+      'Bubble Gun + 8.5-inch LCD Writing Tablet',
+      'Outdoor play and quiet drawing time in one order',
+      'Ready-made gift for birthdays and Eid',
+      'Bundle price — less than buying separately',
+    ],
+    specifications: [
+      { label: 'Tablet screen', value: '8.5-inch LCD writing surface' },
+      { label: 'Erasing', value: 'One-touch erase button' },
+      { label: 'Best for', value: 'Outdoor play, parties, drawing and handwriting practice' },
+    ],
+    seoTitle: 'Kids Fun Combo – Bubble Gun + 8.5" LCD Writing Tablet | BlueBuy',
+    metaKeywords: [
+      'kids combo',
+      'bubble gun',
+      'lcd writing tablet',
+      'kids gift Pakistan',
+      'birthday gift for kids',
+      'drawing tablet for kids',
+      'bubble toy',
+    ],
     price: 1299,
     cover: 'kids-fun-combo',
     cat: 'fun',
@@ -577,6 +625,7 @@ async function buildPlan() {
       if (image && !gallery.some((g) => g.publicId === image.publicId)) {
         gallery.push({
           ...image,
+          alt: c.product.title,
           id: `${bundle.slug}-${gallery.length}`,
           sortOrder: gallery.length,
           isPrimary: gallery.length === 0,
@@ -604,16 +653,19 @@ async function buildPlan() {
       reorderLevel: 0,
       lowStockThreshold: null,
       bundleItems: components.map((c) => ({ productId: c.product.id, quantity: c.quantity })),
-      tags: ['Special offer', 'Bundle deal'],
-      specifications: components.map((c) => ({
-        label: 'Includes',
-        value: `${c.quantity} × ${c.product.title}`,
-      })),
+      tags: bundle.tags ?? ['Special offer', 'Bundle deal'],
+      specifications: [
+        ...components.map((c) => ({
+          label: 'Includes',
+          value: `${c.quantity} × ${c.product.title}`,
+        })),
+        ...(bundle.specifications ?? []),
+      ],
       featured: true,
       active: bundle.active ?? true,
-      seoTitle: '',
+      seoTitle: bundle.seoTitle ?? '',
       seoDescription: bundle.shortDescription,
-      metaKeywords: [],
+      metaKeywords: bundle.metaKeywords ?? [],
     };
     const existing = bySlug.get(bundle.slug);
     if (existing) {
@@ -837,7 +889,10 @@ async function rollback(file) {
     return;
   }
   const doApply = args.includes('--apply');
-  const backupDir = await backupEverything(doApply ? 'pre-apply' : 'dry-run');
+  // A dry run only reads the records it plans to change. Full backups are taken
+  // before writes only: each one reads every business record, and a backup per
+  // dry run used up the free plan's daily read allowance on 7 Dec 2026.
+  const backupDir = doApply ? await backupEverything('pre-apply') : null;
   const ops = await buildPlan();
   console.log(doApply ? '\nApplying:\n' : '\nDRY RUN — nothing will be written:\n');
   printPlan(ops);

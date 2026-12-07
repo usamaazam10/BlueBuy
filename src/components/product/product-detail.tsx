@@ -177,7 +177,9 @@ export function ProductDetail({ slug, initialProduct, initialRelated }: ProductD
               )}
             </div>
 
-            <p className="text-muted-foreground text-pretty">{product.description}</p>
+            <p className="text-muted-foreground text-pretty whitespace-pre-line">
+              {product.description}
+            </p>
 
             {/* Stock status */}
             <p className="flex items-center gap-2 text-sm">
@@ -220,9 +222,10 @@ export function ProductDetail({ slug, initialProduct, initialRelated }: ProductD
               Specifications
             </h2>
             <dl className="divide-border border-border mt-4 divide-y rounded-2xl border">
-              {product.specs.map((spec) => (
+              {product.specs.map((spec, index) => (
                 <div
-                  key={spec.label}
+                  // Labels can repeat (a bundle lists one "Includes" row per item).
+                  key={`${spec.label}-${index}`}
                   className="flex items-center justify-between gap-4 px-5 py-3.5"
                 >
                   <dt className="text-muted-foreground text-sm">{spec.label}</dt>
