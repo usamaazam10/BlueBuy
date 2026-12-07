@@ -86,5 +86,21 @@
     "height": 800,
     "format": "jpg",
     "bytes": 91382
+  },
+  "trimmer-twin-pack": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796641707/bluebuy/products/trimmer-twin-pack_prokoe.jpg",
+    "publicId": "bluebuy/products/trimmer-twin-pack_prokoe",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 185815
+  },
+  "category-personal-care": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796641708/bluebuy/categories/category-personal-care_pbwlqb.jpg",
+    "publicId": "bluebuy/categories/category-personal-care_pbwlqb",
+    "width": 1200,
+    "height": 800,
+    "format": "jpg",
+    "bytes": 85052
   }
 }

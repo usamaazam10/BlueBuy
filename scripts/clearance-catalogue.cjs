@@ -112,10 +112,16 @@ const CATEGORY_CHANGES = [
     // Created by NEW_CATEGORY on the first run; skipped until it exists.
     optional: true,
   },
-  // Only the hair trimmer lives here, and it waits for a real photo.
   {
     id: CATEGORY_IDS.personal,
-    set: { name: 'Personal Care', slug: 'personal-care', sortOrder: 3, active: false },
+    set: {
+      name: 'Personal Care',
+      slug: 'personal-care',
+      sortOrder: 3,
+      active: true,
+      featured: true,
+      ...tile('category-personal-care'),
+    },
   },
   { id: CATEGORY_IDS.mobile, set: { active: false } },
 ];
@@ -242,7 +248,6 @@ const PRODUCTS = [
     cost: 150,
     cat: 'jewellery',
   },
-  // Real stock, but hidden until the owner sends a photo of the actual unit.
   {
     slug: 'vintage-t9-hair-trimmer',
     was: 1199,
@@ -250,7 +255,6 @@ const PRODUCTS = [
     stock: 7,
     cost: 500,
     cat: 'personal',
-    active: false,
   },
 ];
 
@@ -324,8 +328,8 @@ const BUNDLES = [
     shortDescription: '2 × Hair Trimmer at a twin-pack price.',
     description: `Two hair trimmers in one order — one for you, one to share. ${SALE_NOTE}`,
     price: 1599,
+    cover: 'trimmer-twin-pack',
     cat: 'personal',
-    active: false, // with the trimmer: waits for the real photo
     items: [{ slug: S.trimmer, quantity: 2 }],
   },
 ];
@@ -636,7 +640,12 @@ async function buildPlan() {
   if (homepageSnap.exists) {
     const idOf = (slug) => bySlug.get(slug)?.id ?? slug; // bundles use their slug as id
     const { set, before } = diff(homepageSnap.data(), {
-      featuredCategoryIds: [CATEGORY_IDS.fun, CATEGORY_IDS.jewellery, CATEGORY_IDS.cleaning],
+      featuredCategoryIds: [
+        CATEGORY_IDS.fun,
+        CATEGORY_IDS.jewellery,
+        CATEGORY_IDS.personal,
+        CATEGORY_IDS.cleaning,
+      ],
       heroProductIds: [
         'kids-fun-combo-bubble-gun-lcd-writing-tablet',
         'butterfly-ring-trio',
