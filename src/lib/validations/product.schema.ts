@@ -57,6 +57,11 @@ const productBaseSchema = z.object({
   lastPurchaseCost: priceSchema.nullable().default(null),
   reorderLevel: z.number().int().nonnegative().default(0),
   lowStockThreshold: z.number().int().nonnegative().nullable().default(null),
+  // Optional with no default, so a partial update from the product form never
+  // clears a bundle's components.
+  bundleItems: z
+    .array(z.object({ productId: idSchema, quantity: z.number().int().positive() }))
+    .optional(),
   tags: z.array(z.string()).default([]),
   specifications: z.array(productSpecificationSchema).default([]),
   featured: z.boolean().default(false),

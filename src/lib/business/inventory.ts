@@ -24,6 +24,7 @@ import { RESERVING_ORDER_STATUSES } from '@/types/order';
 import type { InventoryMovement } from '@/types/business';
 import { costBasis, inventoryValue } from './costing';
 import { roundMoney, safeDivide } from './metrics';
+import { expandToPhysicalLines, isBundle } from '@/lib/bundles';
 import type { DateRange } from './date-range';
 import { isWithin } from './date-range';
 
@@ -34,12 +35,28 @@ export const DEFAULT_LOW_STOCK_THRESHOLD = 5;
  * Units per product committed to orders that are placed but not yet shipped.
  * These goods are sold but still physically in the building.
  */
-export function reservedUnits(orders: readonly Order[]): Map<string, number> {
+export function reservedUnits(
+  orders: readonly Order[],
+  products: readonly Product[] = []
+): Map<string, number> {
+  // A bundle line reserves its components — that is where checkout took the
+  // stock from (see `@/lib/bundles`). Products not passed in count as plain.
+  const byId = new Map(products.map((product) => [product.id, product]));
   const reserved = new Map<string, number>();
   for (const order of orders) {
     if (!RESERVING_ORDER_STATUSES.includes(order.status)) continue;
     for (const item of order.items) {
-      reserved.set(item.productId, (reserved.get(item.productId) ?? 0) + (item.quantity || 0));
+      const product = byId.get(item.productId);
+      const lines =
+        product && isBundle(product)
+          ? expandToPhysicalLines(
+              [{ productId: item.productId, quantity: item.quantity || 0 }],
+              byId
+            )
+          : [{ productId: item.productId, quantity: item.quantity || 0 }];
+      for (const line of lines) {
+        reserved.set(line.productId, (reserved.get(line.productId) ?? 0) + line.quantity);
+      }
     }
   }
   return reserved;
@@ -134,8 +151,11 @@ export function inventoryPositions(
   orders: readonly Order[],
   options: InventoryOptions = {}
 ): InventoryPosition[] {
-  const reserved = reservedUnits(orders);
-  return products.map((product) => positionFor(product, reserved.get(product.id) ?? 0, options));
+  const reserved = reservedUnits(orders, products);
+  // Bundles hold no stock of their own; their units are counted on the components.
+  return products
+    .filter((product) => !isBundle(product))
+    .map((product) => positionFor(product, reserved.get(product.id) ?? 0, options));
 }
 
 /** Catalogue-wide inventory summary. */

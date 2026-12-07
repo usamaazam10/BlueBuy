@@ -32,10 +32,13 @@ import {
   serverTimestamp,
   updateDoc,
   type DocumentData,
+  type Firestore,
   type QueryDocumentSnapshot,
+  type Transaction,
 } from 'firebase/firestore';
 import { getDb, AppError, withAppError } from '@/firebase';
 import { COLLECTIONS, type Product } from '@/types/models';
+import { expandToPhysicalLines, isBundle, type SoldLine } from '@/lib/bundles';
 import type { CreateOrderInput, Order, OrderStatus } from '@/types/order';
 import { INITIAL_ORDER_STATUS } from '@/types/order';
 import type { ActorRef, OrderCosting, OrderDelivery } from '@/types/business';
@@ -77,6 +80,80 @@ function pruneUndefined<T>(value: T): T {
   return value;
 }
 
+/** A physical product an order moves stock for, read inside a transaction. */
+interface PhysicalEntry {
+  ref: ReturnType<typeof doc>;
+  productId: string;
+  title: string;
+  slug: string;
+  /** Total units of this product the order accounts for. */
+  quantity: number;
+  /** Its stock as read in this transaction. */
+  stock: number;
+  /** Bundles that reached this product (empty when sold on its own). */
+  viaBundles: string[];
+}
+
+/**
+ * Read, inside a transaction, every physical product an order's lines move.
+ *
+ * Plain lines map to themselves; a bundle line maps to its components (see
+ * `@/lib/bundles`), and repeats are summed so one product reached twice is
+ * checked and moved once. Reads only — Firestore requires every read before any
+ * write. `missingLines` lists the sold lines whose product no longer exists;
+ * `missingComponents` the bundle components that no longer exist.
+ */
+async function readPhysicalLines(
+  tx: Transaction,
+  db: Firestore,
+  lines: SoldLine[]
+): Promise<{
+  entries: PhysicalEntry[];
+  missingLines: string[];
+  missingComponents: string[];
+  /** Titles of sold products or components switched off (`active: false`). */
+  inactive: string[];
+}> {
+  const products = new Map<string, Product>();
+  const read = async (id: string) => {
+    if (products.has(id)) return;
+    const snap = await tx.get(doc(db, COLLECTIONS.products, id));
+    if (snap.exists()) products.set(id, { ...(snap.data() as Product), id });
+  };
+
+  for (const line of lines) await read(line.productId);
+  const missingLines = lines.map((l) => l.productId).filter((id) => !products.has(id));
+
+  const sold = [...products.values()];
+  for (const product of sold) {
+    if (!isBundle(product)) continue;
+    for (const component of product.bundleItems ?? []) await read(component.productId);
+  }
+
+  const entries: PhysicalEntry[] = [];
+  const missingComponents: string[] = [];
+  for (const line of expandToPhysicalLines(lines, products)) {
+    const product = products.get(line.productId);
+    if (!product) {
+      missingComponents.push(line.productId);
+      continue;
+    }
+    entries.push({
+      ref: doc(db, COLLECTIONS.products, line.productId),
+      productId: line.productId,
+      title: product.title,
+      slug: product.slug,
+      quantity: line.quantity,
+      stock: typeof product.stock === 'number' ? product.stock : 0,
+      viaBundles: line.viaBundles,
+    });
+  }
+  const inactive = [...products.values()]
+    .filter((product) => product.active === false)
+    .map((product) => product.title);
+  return { entries, missingLines, missingComponents, inactive };
+}
+
 export const OrderRepository = {
   /**
    * Create an order and decrement stock atomically.
@@ -103,22 +180,36 @@ export const OrderRepository = {
         // overwrite of an existing doc anyway, so the guard isn't needed.
 
         // --- Reads first (Firestore requires all reads before any write). ---
+        // Bundle lines resolve to their components, so the check below is
+        // against the real combined demand on each physical product.
+        const { entries, missingLines, missingComponents, inactive } = await readPhysicalLines(
+          tx,
+          db,
+          data.items
+        );
+        if (missingLines.length > 0) {
+          const title = data.items.find((i) => i.productId === missingLines[0])?.title;
+          throw new AppError('not-found', `“${title ?? 'An item'}” is no longer available.`);
+        }
+        if (missingComponents.length > 0) {
+          throw new AppError('not-found', 'Part of a bundle in your cart is no longer available.');
+        }
+        // A hidden product can still sit in a shopper's saved cart; it must not
+        // be sellable just because its stock figure was never zeroed.
+        if (inactive.length > 0) {
+          throw new AppError('not-found', `“${inactive[0]}” is no longer available.`);
+        }
         const stockUpdates: { ref: ReturnType<typeof doc>; nextStock: number }[] = [];
-        for (const item of data.items) {
-          const productRef = doc(db, COLLECTIONS.products, item.productId);
-          const snap = await tx.get(productRef);
-          if (!snap.exists()) {
-            throw new AppError('not-found', `“${item.title}” is no longer available.`);
-          }
-          const product = snap.data() as Product;
-          const available = typeof product.stock === 'number' ? product.stock : 0;
-          if (available < item.quantity) {
+        for (const entry of entries) {
+          if (entry.stock < entry.quantity) {
             throw new AppError(
               'invalid-argument',
-              `Only ${available} of “${item.title}” left in stock.`
+              entry.viaBundles.length > 0
+                ? `Only ${entry.stock} of “${entry.title}” left — not enough for this order.`
+                : `Only ${entry.stock} of “${entry.title}” left in stock.`
             );
           }
-          stockUpdates.push({ ref: productRef, nextStock: available - item.quantity });
+          stockUpdates.push({ ref: entry.ref, nextStock: entry.stock - entry.quantity });
         }
 
         // --- Writes: decrement each product, then create the order. ---
@@ -298,33 +389,29 @@ export const OrderRepository = {
 
         if (order.saleMovementsRecorded) return { recorded: false, lines: 0 };
 
-        const levels = new Map<string, number>();
-        for (const item of order.items) {
-          const snap = await tx.get(doc(db, COLLECTIONS.products, item.productId));
-          if (snap.exists()) levels.set(item.productId, (snap.data() as Product).stock ?? 0);
-        }
+        // Bundles post against their components — the products whose stock moved.
+        const { entries } = await readPhysicalLines(tx, db, order.items);
 
         let lines = 0;
-        for (const item of order.items) {
-          const stockAfter = levels.get(item.productId);
-          if (stockAfter === undefined) continue;
+        for (const entry of entries) {
           lines += 1;
           tx.set(
             doc(collection(db, COLLECTIONS.inventoryMovements)),
             pruneUndefined({
-              productId: item.productId,
-              productTitle: item.title,
-              productSlug: item.slug,
+              productId: entry.productId,
+              productTitle: entry.title,
+              productSlug: entry.slug,
               type: 'sale',
-              quantityChange: -item.quantity,
-              stockAfter,
+              quantityChange: -entry.quantity,
+              stockAfter: entry.stock,
               // Cost lives on the order's costing snapshot, not here — a sale
               // movement carrying its own cost would create a second, divergent
               // source of truth for COGS.
               unitCost: null,
               totalValue: null,
               reference: { kind: 'order', id: order.id, label: order.orderId },
-              reason: 'Sold at checkout',
+              reason:
+                entry.viaBundles.length > 0 ? 'Sold at checkout (bundle)' : 'Sold at checkout',
               notes: '',
               createdBy: actor,
               occurredAt: order.createdAt ?? serverTimestamp(),
@@ -418,24 +505,10 @@ export const OrderRepository = {
         }
 
         // ── Reads first: Firestore requires every read before any write. ──
-        const entries: {
-          ref: ReturnType<typeof doc>;
-          stock: number;
-          item: Order['items'][number];
-        }[] = [];
-        for (const item of order.items) {
-          const productRef = doc(db, COLLECTIONS.products, item.productId);
-          const snap = await tx.get(productRef);
-          // A product deleted since the order was placed simply can't be
-          // restocked or ledgered; the rest of the order still is.
-          if (!snap.exists()) continue;
-          const product = snap.data() as Product;
-          entries.push({
-            ref: productRef,
-            stock: typeof product.stock === 'number' ? product.stock : 0,
-            item,
-          });
-        }
+        // Bundles resolve to their components, which is where the stock went. A
+        // product deleted since the order was placed simply can't be restocked
+        // or ledgered; the rest of the order still is.
+        const { entries } = await readPhysicalLines(tx, db, order.items);
 
         // ── Write the sale movements the checkout could not write itself. ──
         // `stockAfter` is the level as it stands now, which is exactly the
@@ -447,16 +520,17 @@ export const OrderRepository = {
             tx.set(
               doc(collection(db, COLLECTIONS.inventoryMovements)),
               pruneUndefined({
-                productId: entry.item.productId,
-                productTitle: entry.item.title,
-                productSlug: entry.item.slug,
+                productId: entry.productId,
+                productTitle: entry.title,
+                productSlug: entry.slug,
                 type: 'sale',
-                quantityChange: -entry.item.quantity,
+                quantityChange: -entry.quantity,
                 stockAfter: entry.stock,
                 unitCost: null,
                 totalValue: null,
                 reference: { kind: 'order', id: order.id, label: order.orderId },
-                reason: 'Sold at checkout',
+                reason:
+                  entry.viaBundles.length > 0 ? 'Sold at checkout (bundle)' : 'Sold at checkout',
                 notes: '',
                 createdBy: actor,
                 occurredAt: order.createdAt ?? serverTimestamp(),
@@ -471,18 +545,18 @@ export const OrderRepository = {
         let restoredUnits = 0;
         if (restock && !order.inventoryRestored) {
           for (const entry of entries) {
-            const nextStock = entry.stock + entry.item.quantity;
-            restoredUnits += entry.item.quantity;
+            const nextStock = entry.stock + entry.quantity;
+            restoredUnits += entry.quantity;
 
             tx.update(entry.ref, { stock: nextStock, updatedAt: serverTimestamp() });
             tx.set(
               doc(collection(db, COLLECTIONS.inventoryMovements)),
               pruneUndefined({
-                productId: entry.item.productId,
-                productTitle: entry.item.title,
-                productSlug: entry.item.slug,
+                productId: entry.productId,
+                productTitle: entry.title,
+                productSlug: entry.slug,
                 type: movementType,
-                quantityChange: entry.item.quantity,
+                quantityChange: entry.quantity,
                 stockAfter: nextStock,
                 unitCost: null,
                 totalValue: null,

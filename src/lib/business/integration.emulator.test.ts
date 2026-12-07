@@ -481,3 +481,90 @@ describe('§4 return disposition + transition guard', () => {
     expect(ledger).toBe(6);
   });
 });
+
+describe('bundles → component stock', () => {
+  async function seedBundles() {
+    await seedProduct('gun', { stock: 4 });
+    await seedProduct('tablet', { stock: 4 });
+    await seedProduct('ring', { stock: 35 });
+    await seedProduct('kids', {
+      stock: 0,
+      bundleItems: [
+        { productId: 'gun', quantity: 1 },
+        { productId: 'tablet', quantity: 1 },
+      ],
+    });
+    await seedProduct('trio', { stock: 0, bundleItems: [{ productId: 'ring', quantity: 3 }] });
+  }
+
+  it('selling a bundle deducts each component, not the bundle', async () => {
+    await seedBundles();
+    await OrderRepository.create(
+      'BB-B1',
+      orderInput([{ productId: 'kids', quantity: 1, unitPrice: 1099 }])
+    );
+    expect((await stockOf('gun')).stock).toBe(3);
+    expect((await stockOf('tablet')).stock).toBe(3);
+    expect((await stockOf('kids')).stock).toBe(0);
+  });
+
+  it('a ring alone plus a Ring Trio draw on the same rings', async () => {
+    await seedBundles();
+    await OrderRepository.create(
+      'BB-B2',
+      orderInput([
+        { productId: 'ring', quantity: 1, unitPrice: 149 },
+        { productId: 'trio', quantity: 2, unitPrice: 399 },
+      ])
+    );
+    expect((await stockOf('ring')).stock).toBe(28);
+  });
+
+  it('refuses a bundle order the components cannot cover, writing nothing', async () => {
+    await seedBundles();
+    await expect(
+      OrderRepository.create(
+        'BB-B3',
+        orderInput([{ productId: 'trio', quantity: 12, unitPrice: 399 }])
+      )
+    ).rejects.toThrow();
+    expect((await stockOf('ring')).stock).toBe(35);
+    expect((await getDoc(doc(db(), COLLECTIONS.orders, 'BB-B3'))).exists()).toBe(false);
+  });
+
+  it('cancelling a bundle order restores the components and keeps the ledger balanced', async () => {
+    await seedBundles();
+    await OrderRepository.create(
+      'BB-B4',
+      orderInput([{ productId: 'trio', quantity: 1, unitPrice: 399 }])
+    );
+    expect((await stockOf('ring')).stock).toBe(32);
+    await OrderRepository.closeWithRestock('BB-B4', 'cancelled', actor, 'Order cancelled');
+    expect((await stockOf('ring')).stock).toBe(35);
+    expect(await ledgerNet('ring')).toBe(0); // −3 sale, +3 restore
+    expect(await movementsFor('trio')).toHaveLength(0);
+  });
+
+  it('sale movements are posted against the components', async () => {
+    await seedBundles();
+    await OrderRepository.create(
+      'BB-B5',
+      orderInput([{ productId: 'kids', quantity: 2, unitPrice: 1099 }])
+    );
+    await OrderRepository.recordSaleMovements('BB-B5', actor);
+    expect(await ledgerNet('gun')).toBe(-2);
+    expect(await ledgerNet('tablet')).toBe(-2);
+    expect(await movementsFor('kids')).toHaveLength(0);
+  });
+
+  it('a hidden product cannot be bought from an old cart', async () => {
+    await seedProduct('hidden', { stock: 5, active: false });
+    await expect(
+      OrderRepository.create(
+        'BB-H1',
+        orderInput([{ productId: 'hidden', quantity: 1, unitPrice: 100 }])
+      )
+    ).rejects.toThrow(/no longer available/);
+    expect((await stockOf('hidden')).stock).toBe(5);
+  });
+});

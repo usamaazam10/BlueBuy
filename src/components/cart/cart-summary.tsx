@@ -3,6 +3,9 @@
 import type { CartTotals } from '@/types/cart';
 import { useCurrency } from '@/hooks/use-currency';
 import { cn } from '@/lib/utils';
+import { CHECKOUT_PRICING_CONFIG } from '@/lib/order';
+
+const checkoutDelivery = CHECKOUT_PRICING_CONFIG.shipping;
 
 interface CartSummaryProps {
   totals: CartTotals;
@@ -70,12 +73,11 @@ export function CartSummary({ totals, children, className }: CartSummaryProps) {
         </div>
       </div>
 
-      {/* No shipping/tax rows means the total is exactly the subtotal. Say what
-          actually happens next rather than implying charges that get added
-          later — delivery is agreed when we confirm the order. */}
-      {!showShipping && !showTax && (
+      {/* The cart is subtotal-only; delivery is added at checkout. Say so up
+          front, with the real amount, so it is never a surprise. */}
+      {!showShipping && !showTax && checkoutDelivery && (
         <p className="text-muted-foreground text-xs">
-          Delivery is arranged when we confirm your order.
+          + {formatPrice(checkoutDelivery.flatRate)} delivery, added at checkout.
         </p>
       )}
 

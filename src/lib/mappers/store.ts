@@ -9,6 +9,7 @@
  * product components stay declarative (they receive exactly what they render).
  */
 import { DEFAULT_CURRENCY } from '@/lib/format';
+import { bundleAvailableStock, isBundle } from '@/lib/bundles';
 import type { Brand, Category, FirestoreDate, Product, ProductImage } from '@/types/models';
 import type { ProductBadge } from '@/types/product';
 import type { StoreBrand, StoreCategory, StoreImage, StoreProduct } from '@/types/store';
@@ -115,19 +116,32 @@ export interface StoreLookups {
    * set once in the admin, rather than per product.
    */
   currency?: string;
+  /**
+   * Stock of every product in the batch, so a bundle's availability can be
+   * derived from its components. Without it a bundle reads as out of stock.
+   */
+  stockById?: ReadonlyMap<string, number>;
 }
 
 /** Build the id → doc lookup maps a batch of `toStoreProduct` calls needs. */
 export function buildLookups(
   categories: Category[],
   brands: Brand[],
-  currency?: string
+  currency?: string,
+  products: Product[] = []
 ): StoreLookups {
   return {
     categoryById: new Map(categories.map((category) => [category.id, category])),
     brandById: new Map(brands.map((brand) => [brand.id, brand])),
     currency,
+    stockById: new Map(products.map((product) => [product.id, product.stock ?? 0])),
   };
+}
+
+/** Sellable units: a product's own stock, or for a bundle what its parts can make. */
+function availableStock(product: Product, lookups: StoreLookups): number {
+  if (!isBundle(product)) return product.stock;
+  return bundleAvailableStock(product.bundleItems ?? [], lookups.stockById ?? new Map());
 }
 
 /** Map a Firestore product into the storefront view model. */
@@ -137,6 +151,7 @@ export function toStoreProduct(product: Product, lookups: StoreLookups): StorePr
   const createdAtMs = toMillis(product.createdAt);
   const onSale = isOnSale(product);
   const categorySlug = category?.slug ?? product.categoryId;
+  const stock = availableStock(product, lookups);
 
   return {
     id: product.id,
@@ -149,7 +164,7 @@ export function toStoreProduct(product: Product, lookups: StoreLookups): StorePr
     currency: lookups.currency || product.currency || DEFAULT_CURRENCY,
     rating: product.rating,
     reviewCount: product.reviewCount,
-    stock: product.stock,
+    stock,
     category: categorySlug,
     categoryId: product.categoryId,
     categorySlug,
@@ -160,7 +175,7 @@ export function toStoreProduct(product: Product, lookups: StoreLookups): StorePr
     brandLogoPublicId: brand?.logoPublicId ?? null,
     images: toStoreImages(product),
     thumbnail: product.thumbnail || product.gallery[0]?.url || '',
-    badge: deriveBadge(product, createdAtMs),
+    badge: deriveBadge({ ...product, stock }, createdAtMs),
     specs: product.specifications.map((spec) => ({ label: spec.label, value: spec.value })),
     highlights: product.tags,
     accent: deriveAccent(product.id || product.slug),
@@ -179,7 +194,7 @@ export function toStoreProducts(
   brands: Brand[],
   currency?: string
 ): StoreProduct[] {
-  const lookups = buildLookups(categories, brands, currency);
+  const lookups = buildLookups(categories, brands, currency, products);
   return products
     .map((product) => toStoreProduct(product, lookups))
     .sort((a, b) => b.createdAtMs - a.createdAtMs);

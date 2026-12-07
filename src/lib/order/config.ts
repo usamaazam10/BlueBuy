@@ -7,18 +7,12 @@
  * stores is identical to what the customer sees on the checkout summary — one
  * engine, one config, no drift.
  *
- * **Shipping is deliberately off.** It used to be a flat 6.95 with free delivery
- * over 75 — figures inherited from the demo build, denominated in nothing in
- * particular. Against a PKR catalogue every order cleared that threshold, so the
- * summary advertised "Shipping: Free" on every single order: a delivery promise
- * BlueBuy never made. Orders are confirmed with the customer directly, so the
- * checkout now adds nothing to the subtotal and states that delivery is
- * confirmed on that call instead.
- *
- * To charge shipping for real, set `shipping` below to
- * `{ label: 'Shipping', flatRate: <amount>, freeThreshold: <amount> }` in the
- * store's own currency — the engine already supports it, and the checkout
- * summary will render the row automatically.
+ * **Delivery is a flat PKR 250**, in the store's own currency, with no
+ * free-delivery threshold — BlueBuy does not offer free delivery. (An earlier
+ * demo default of 6.95 free over 75 advertised "Shipping: Free" on every PKR
+ * order, which is why the threshold is deliberately absent.) The checkout
+ * summary renders the row automatically and the order stores it as `shipping`;
+ * the cart, which is subtotal-only, tells shoppers the amount up front.
  */
 import type { PricingConfig } from '@/types/cart';
 
@@ -29,6 +23,8 @@ import type { PricingConfig } from '@/types/cart';
  */
 export const CHECKOUT_PRICING_CONFIG: PricingConfig = {
   discount: null,
-  shipping: null,
+  // Flat PKR 250 delivery on every order, charged separately from product
+  // prices. No free-delivery threshold: free delivery is not offered.
+  shipping: { label: 'Delivery', flatRate: 250 },
   tax: null,
 };

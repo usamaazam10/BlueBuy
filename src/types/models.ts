@@ -118,6 +118,13 @@ export interface ProductSpecification {
   value: string;
 }
 
+/** One component of a bundle product: which product, and how many per bundle. */
+export interface BundleItem {
+  /** Reference → products.id (a plain product, never another bundle). */
+  productId: string;
+  quantity: number;
+}
+
 /** Product document — collection: `products`. */
 export interface Product extends BaseDocument {
   slug: string;
@@ -173,6 +180,12 @@ export interface Product extends BaseDocument {
   reorderLevel?: number;
   /** Per-product low-stock threshold; falls back to `LOW_STOCK_THRESHOLD`. */
   lowStockThreshold?: number | null;
+  /**
+   * Set only on a bundle: the products it is made of. A bundle's own `stock` is
+   * ignored — selling, cancelling or returning one moves its components' stock,
+   * and its availability is derived from them. See `@/lib/bundles`.
+   */
+  bundleItems?: BundleItem[];
   /** Free-form tags for search/filtering. */
   tags: string[];
   /** Technical specification rows (label/value pairs). */

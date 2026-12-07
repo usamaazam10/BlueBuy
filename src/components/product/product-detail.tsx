@@ -207,7 +207,7 @@ export function ProductDetail({ slug, initialProduct, initialRelated }: ProductD
 
             {/* Reassurance — canonical claims, shared with the cart & checkout */}
             <TrustSignals
-              items={['curated', 'collection', 'support', 'noPayment']}
+              items={['delivery', 'noPayment', 'support', 'collection']}
               className="mt-2"
             />
           </div>

@@ -1,0 +1,713 @@
+// scripts/clearance-catalogue.cjs — set up the BLUEBUY FINAL STOCK SALE catalogue.
+//
+// A one-off ops tool for the 15-day clearance. Runs from YOUR machine with the
+// Admin SDK (never in the browser), like scripts/set-role.cjs.
+//
+// Setup (one time, per terminal):
+//   export GOOGLE_APPLICATION_CREDENTIALS="/absolute/path/to/service-account.json"
+//
+// Usage:
+//   node scripts/clearance-catalogue.cjs                 # DRY RUN: backup + print every change, write nothing
+//   node scripts/clearance-catalogue.cjs --apply         # backup, then write all changes in ONE atomic batch
+//   node scripts/clearance-catalogue.cjs --rollback <file.json>   # undo an --apply using its rollback file
+//
+// Every run first exports EVERY Firestore collection (orders, customers, ledger,
+// finance, catalogue, CMS) read-only into the backup folder below, and checks the
+// files read back. --apply also writes a rollback file there, recording the
+// before/after of every field it changed.
+//
+// What --apply does (nothing is deleted):
+//   • Categories: Toys → "Fun & Gadgets", Jewellery → "Fashion Jewellery",
+//     Personal Care & Electronics → "Personal Care" (hidden until the trimmer
+//     photo arrives), new "Cleaning Essentials", Mobile & Car Accessories hidden.
+//   • The 14 clearance products: launch price (no sale/strike-through price),
+//     physical stock count, purchase cost, new category. Stock changes are
+//     written to the inventory ledger as `adjustment` movements, so stock and
+//     ledger still reconcile.
+//   • Hair trimmer listing hidden (photo pending). Duplicate listings hidden.
+//   • Every other active product hidden (active: false — reversible, untouched).
+//   • Bundle products created (their stock comes from their components).
+//   • Announcement bar switched on with the sale message.
+//   • An audit-log entry for every change.
+
+const fs = require('fs');
+const path = require('path');
+const { initializeApp, applicationDefault } = require('firebase-admin/app');
+const { getFirestore, FieldValue, Timestamp } = require('firebase-admin/firestore');
+
+initializeApp({ credential: applicationDefault() }); // uses GOOGLE_APPLICATION_CREDENTIALS
+const db = getFirestore();
+
+const BACKUP_ROOT = path.resolve(__dirname, '..', '..', 'BlueBuy_Pre_Clearance_Backup_2026-12-07');
+const ACTOR = { uid: null, email: null, label: 'Clearance setup script' };
+const SETUP_LABEL = 'Final Stock Sale setup';
+
+// ───────────────────────────── The plan ─────────────────────────────────────
+
+const CATEGORY_IDS = {
+  fun: 'dPyHpzDEnlKOOj5WTCx5', // was "Toys"
+  personal: '9H2hnBXfQB2aEtotqN4h', // was "Personal Care & Electronics"
+  jewellery: 'Et2qB56mCkKo9HHf1fTJ', // was "Jewellery"
+  mobile: 'HvW80sTc4iyhy5y8mTz9', // "Mobile & Car Accessories" — emptied, hidden
+  cleaning: 'cleaning-essentials', // created by this script
+};
+
+const CATEGORY_CHANGES = [
+  {
+    id: CATEGORY_IDS.fun,
+    set: { name: 'Fun & Gadgets', slug: 'fun-gadgets', sortOrder: 0, active: true },
+  },
+  {
+    id: CATEGORY_IDS.jewellery,
+    set: { name: 'Fashion Jewellery', slug: 'fashion-jewellery', sortOrder: 1, active: true },
+  },
+  // Only the hair trimmer lives here, and it waits for a real photo.
+  {
+    id: CATEGORY_IDS.personal,
+    set: { name: 'Personal Care', slug: 'personal-care', sortOrder: 3, active: false },
+  },
+  { id: CATEGORY_IDS.mobile, set: { active: false } },
+];
+
+const NEW_CATEGORY = {
+  id: CATEGORY_IDS.cleaning,
+  data: {
+    name: 'Cleaning Essentials',
+    slug: 'cleaning-essentials',
+    description: 'Cleaning essentials for your screens and everyday things.',
+    image: null,
+    imagePublicId: null,
+    parentId: null,
+    productCount: 0,
+    featured: false,
+    sortOrder: 2,
+    active: true,
+    seoTitle: '',
+    seoDescription: '',
+    metaKeywords: [],
+  },
+};
+
+// slug → launch price, physical stock, purchase cost, category, visibility.
+const PRODUCTS = [
+  {
+    slug: 'bubble-gun-toy-for-kids-fun-automatic-bubble-blaster',
+    price: 749,
+    stock: 4,
+    cost: 500,
+    cat: 'fun',
+  },
+  { slug: 'lcd-writing-tablet-for-kids', price: 399, stock: 4, cost: 230, cat: 'fun' },
+  {
+    slug: 'ven-dens-vd-pb058-10000mah-power-bank-with-4-built-in-charging-cables',
+    price: 1999,
+    stock: 2,
+    cost: 1450,
+    cat: 'fun',
+  },
+  {
+    slug: 'vacuum-magnetic-phone-holder-for-car-360-adjustable-mount',
+    price: 799,
+    stock: 2,
+    cost: 550,
+    cat: 'fun',
+  },
+  {
+    slug: 'clean-clear-screen-cleaner-spray-for-mobile-laptop-screens',
+    price: 199,
+    stock: 9,
+    cost: 100,
+    cat: 'cleaning',
+  },
+  {
+    slug: 'elegant-crystal-studded-silver-necklace-set',
+    price: 499,
+    stock: 4,
+    cost: 300,
+    cat: 'jewellery',
+  },
+  {
+    slug: 'elegant-butterfly-adjustable-stainless-steel-ring',
+    price: 149,
+    stock: 35,
+    cost: 95,
+    cat: 'jewellery',
+  },
+  {
+    slug: 'double-layer-necklace-set-stainless-steel',
+    price: 499,
+    stock: 3,
+    cost: 310,
+    cat: 'jewellery',
+  },
+  {
+    slug: 'korean-jewellery-small-clock-pendant-necklace-stainless-steel',
+    price: 299,
+    stock: 3,
+    cost: 170,
+    cat: 'jewellery',
+  },
+  {
+    slug: 'white-heart-crystal-curb-chain-bracelet-stainless-steel',
+    price: 599,
+    stock: 2,
+    cost: 405,
+    cat: 'jewellery',
+  },
+  {
+    slug: 'korean-crystal-flower-pendant-necklace-set-jewellery',
+    price: 299,
+    stock: 1,
+    cost: 150,
+    cat: 'jewellery',
+  },
+  {
+    slug: 'korean-crystal-crown-round-pendant-necklace-set',
+    price: 299,
+    stock: 2,
+    cost: 150,
+    cat: 'jewellery',
+  },
+  {
+    slug: 'elegant-korean-butterfly-crystal-necklace-stainless-steel-set',
+    price: 299,
+    stock: 1,
+    cost: 150,
+    cat: 'jewellery',
+  },
+  // Real stock, but hidden until the owner sends a photo of the actual unit.
+  {
+    slug: 'vintage-t9-hair-trimmer',
+    price: 799,
+    stock: 7,
+    cost: 500,
+    cat: 'personal',
+    active: false,
+  },
+];
+
+const S = {
+  gun: 'bubble-gun-toy-for-kids-fun-automatic-bubble-blaster',
+  tablet: 'lcd-writing-tablet-for-kids',
+  ring: 'elegant-butterfly-adjustable-stainless-steel-ring',
+  crystalSet: 'elegant-crystal-studded-silver-necklace-set',
+  clock: 'korean-jewellery-small-clock-pendant-necklace-stainless-steel',
+  flower: 'korean-crystal-flower-pendant-necklace-set-jewellery',
+  crown: 'korean-crystal-crown-round-pendant-necklace-set',
+  butterfly: 'elegant-korean-butterfly-crystal-necklace-stainless-steel-set',
+  trimmer: 'vintage-t9-hair-trimmer',
+};
+
+const SALE_NOTE =
+  'Part of the BlueBuy Final Stock Sale — limited quantities, and once sold these will not be restocked.';
+
+function ringCombo(necklaceSlug, necklaceName, price) {
+  return {
+    slug: `butterfly-ring-${necklaceSlug.split('-').slice(0, 4).join('-')}-combo`,
+    title: `Everyday Jewellery Combo – Butterfly Ring + ${necklaceName}`,
+    shortDescription: `1 × Butterfly Adjustable Ring and 1 × ${necklaceName}, together at a combo price.`,
+    description: `An easy everyday pairing: 1 × Elegant Butterfly Adjustable Ring and 1 × ${necklaceName}. Both pieces are shown in the photos. ${SALE_NOTE}`,
+    price,
+    cat: 'jewellery',
+    items: [
+      { slug: S.ring, quantity: 1 },
+      { slug: necklaceSlug, quantity: 1 },
+    ],
+  };
+}
+
+const BUNDLES = [
+  {
+    slug: 'kids-fun-combo-bubble-gun-lcd-writing-tablet',
+    title: 'Kids Fun Combo – Bubble Gun + LCD Writing Tablet',
+    shortDescription:
+      '1 × Bubble Gun Toy and 1 × 8.5-inch LCD Writing Tablet, together at a combo price.',
+    description: `Two kids' favourites in one order: 1 × Bubble Gun Toy and 1 × 8.5-inch LCD Writing Tablet. Both items are shown in the photos. ${SALE_NOTE}`,
+    price: 1099,
+    cat: 'fun',
+    items: [
+      { slug: S.gun, quantity: 1 },
+      { slug: S.tablet, quantity: 1 },
+    ],
+  },
+  {
+    slug: 'butterfly-ring-trio',
+    title: 'Butterfly Ring Trio – 3 Adjustable Butterfly Rings',
+    shortDescription: '3 × Elegant Butterfly Adjustable Ring at a trio price — keep one, gift two.',
+    description: `Three Elegant Butterfly Adjustable Rings in one order — keep one and share the others. ${SALE_NOTE}`,
+    price: 399,
+    cat: 'jewellery',
+    items: [{ slug: S.ring, quantity: 3 }],
+  },
+  ringCombo(S.flower, 'Crystal Flower Pendant Necklace', 349),
+  ringCombo(S.crown, 'Crystal Crown Round Pendant Necklace', 349),
+  ringCombo(S.butterfly, 'Butterfly Crystal Necklace', 349),
+  ringCombo(S.clock, 'Small Clock Pendant Necklace', 349),
+  ringCombo(S.crystalSet, 'Crystal-Studded Silver Necklace Set', 399),
+  // Double Layer Necklace is NOT offered in a combo: ring 95 + necklace 310 =
+  // 405 cost, above the 399 combo price (below-cost sales need owner approval).
+  {
+    slug: 'hair-trimmer-twin-pack',
+    title: 'Hair Trimmer Twin Pack – 2 Hair Trimmers',
+    shortDescription: '2 × Hair Trimmer at a twin-pack price.',
+    description: `Two hair trimmers in one order — one for you, one to share. ${SALE_NOTE}`,
+    price: 1499,
+    cat: 'personal',
+    active: false, // with the trimmer: waits for the real photo
+    items: [{ slug: S.trimmer, quantity: 2 }],
+  },
+];
+
+const BANNER = {
+  message:
+    'BLUEBUY FINAL STOCK SALE — special prices on our remaining collection. Limited quantities, no restocks.',
+  linkHref: '/products/',
+  linkLabel: 'Shop the sale',
+  active: true,
+};
+
+// ───────────────────────────── Helpers ──────────────────────────────────────
+
+const now = () => new Date().toISOString().replace(/[:.]/g, '-');
+
+function serialise(value) {
+  if (value instanceof Timestamp) return { __timestamp: value.toDate().toISOString() };
+  if (Array.isArray(value)) return value.map(serialise);
+  if (value && typeof value === 'object' && value.constructor === Object) {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, serialise(v)]));
+  }
+  if (value && typeof value === 'object' && typeof value.path === 'string')
+    return { __ref: value.path };
+  return value;
+}
+
+async function dumpCollection(ref) {
+  const snap = await ref.get();
+  const docs = [];
+  for (const d of snap.docs) {
+    const entry = { id: d.id, data: serialise(d.data()) };
+    const subs = await d.ref.listCollections();
+    if (subs.length) {
+      entry.subcollections = {};
+      for (const sub of subs) entry.subcollections[sub.id] = await dumpCollection(sub);
+    }
+    docs.push(entry);
+  }
+  return docs;
+}
+
+/** Read-only export of every collection, verified by reading each file back. */
+async function backupEverything(label) {
+  const dir = path.join(BACKUP_ROOT, `admin-export-${label}-${now()}`);
+  fs.mkdirSync(dir, { recursive: true });
+  const counts = {};
+  for (const col of await db.listCollections()) {
+    const docs = await dumpCollection(col);
+    const file = path.join(dir, `${col.id}.json`);
+    fs.writeFileSync(file, JSON.stringify(docs, null, 2));
+    const check = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (check.length !== docs.length) throw new Error(`Backup verification failed for ${col.id}`);
+    counts[col.id] = docs.length;
+  }
+  fs.writeFileSync(
+    path.join(dir, '_manifest.json'),
+    JSON.stringify({ exportedAt: new Date().toISOString(), counts }, null, 2)
+  );
+  for (const f of fs.readdirSync(dir)) fs.chmodSync(path.join(dir, f), 0o444);
+  console.log(`✔ Backup verified: ${dir}`);
+  console.log(
+    '  ',
+    Object.entries(counts)
+      .map(([k, v]) => `${k} ${v}`)
+      .join(' · ')
+  );
+  return dir;
+}
+
+function sameValue(a, b) {
+  return JSON.stringify(serialise(a)) === JSON.stringify(serialise(b));
+}
+
+/** Only the fields that actually change, with their before values. */
+function diff(current, wanted) {
+  const set = {};
+  const before = {};
+  for (const [key, value] of Object.entries(wanted)) {
+    if (!sameValue(current[key], value)) {
+      set[key] = value;
+      before[key] = current[key] === undefined ? { __absent: true } : current[key];
+    }
+  }
+  return { set, before };
+}
+
+function primaryImage(product) {
+  const gallery = [...(product.gallery || [])].sort((a, b) => a.sortOrder - b.sortOrder);
+  return gallery[0] || null;
+}
+
+// ───────────────────────────── Plan builder ─────────────────────────────────
+
+async function buildPlan() {
+  const productSnap = await db.collection('products').get();
+  const products = productSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const bySlug = new Map(products.map((p) => [p.slug, p]));
+
+  for (const p of PRODUCTS) {
+    if (!bySlug.has(p.slug)) throw new Error(`Product not found: ${p.slug}`);
+  }
+
+  const brandId = bySlug.get(S.gun).brandId;
+  const ops = []; // { kind, path, set?, before?, create?, label, audit, movement? }
+
+  // Stock was already set by an earlier --apply? Then never overwrite it — by
+  // now real orders may have moved it.
+  const priorSetup = await db
+    .collection('inventory_movements')
+    .where('reference.label', '==', SETUP_LABEL)
+    .limit(1)
+    .get();
+  const setStock = priorSetup.empty;
+  if (!setStock)
+    console.log('ℹ Stock was already set by an earlier run — stock is left as it is now.');
+
+  // Categories
+  for (const change of CATEGORY_CHANGES) {
+    const snap = await db.collection('categories').doc(change.id).get();
+    if (!snap.exists) throw new Error(`Category not found: ${change.id}`);
+    const { set, before } = diff(snap.data(), change.set);
+    if (Object.keys(set).length) {
+      ops.push({
+        kind: 'update',
+        path: `categories/${change.id}`,
+        set,
+        before,
+        label: snap.data().name,
+        entity: 'category',
+        action: 'cms.updated',
+      });
+    }
+  }
+  const newCat = await db.collection('categories').doc(NEW_CATEGORY.id).get();
+  if (!newCat.exists) {
+    ops.push({
+      kind: 'create',
+      path: `categories/${NEW_CATEGORY.id}`,
+      create: NEW_CATEGORY.data,
+      label: NEW_CATEGORY.data.name,
+      entity: 'category',
+      action: 'cms.updated',
+    });
+  }
+
+  // The 14 clearance products
+  const keep = new Set(PRODUCTS.map((p) => p.slug));
+  for (const p of PRODUCTS) {
+    const current = bySlug.get(p.slug);
+    const wanted = {
+      price: p.price,
+      salePrice: null,
+      costPrice: p.cost,
+      categoryId: CATEGORY_IDS[p.cat],
+      active: p.active ?? true,
+    };
+    if (setStock) wanted.stock = p.stock;
+    const { set, before } = diff(current, wanted);
+    if (!Object.keys(set).length) continue;
+    const op = {
+      kind: 'update',
+      path: `products/${current.id}`,
+      set,
+      before,
+      label: current.title,
+      entity: 'product',
+      action: 'product.updated',
+    };
+    if ('stock' in set) {
+      const from = typeof current.stock === 'number' ? current.stock : 0;
+      op.movement = {
+        productId: current.id,
+        productTitle: current.title,
+        productSlug: current.slug,
+        type: 'adjustment',
+        quantityChange: p.stock - from,
+        stockAfter: p.stock,
+        unitCost: null,
+        totalValue: null,
+        reference: { kind: 'manual', id: '', label: SETUP_LABEL },
+        reason: 'Pre-clearance physical stock count',
+        notes: `Counted ${p.stock}; system showed ${from}.`,
+      };
+    }
+    ops.push(op);
+  }
+
+  // Everything else that is active and not a bundle → hidden
+  for (const product of products) {
+    if (keep.has(product.slug) || product.bundleItems?.length || product.active !== true) continue;
+    ops.push({
+      kind: 'update',
+      path: `products/${product.id}`,
+      set: { active: false },
+      before: { active: product.active },
+      label: product.title,
+      entity: 'product',
+      action: 'product.updated',
+      note: 'hidden (not in clearance stock)',
+    });
+  }
+
+  // Bundles
+  for (const bundle of BUNDLES) {
+    const components = bundle.items.map((item) => ({
+      product: bySlug.get(item.slug),
+      quantity: item.quantity,
+    }));
+    const cost = components.reduce(
+      (sum, c) => sum + PRODUCTS.find((p) => p.slug === c.product.slug).cost * c.quantity,
+      0
+    );
+    if (cost > bundle.price)
+      throw new Error(`Bundle ${bundle.slug} is priced below cost (${cost})`);
+    const gallery = [];
+    for (const c of components) {
+      const image = primaryImage(c.product);
+      if (image && !gallery.some((g) => g.publicId === image.publicId)) {
+        gallery.push({
+          ...image,
+          id: `${bundle.slug}-${gallery.length}`,
+          sortOrder: gallery.length,
+          isPrimary: gallery.length === 0,
+        });
+      }
+    }
+    const data = {
+      slug: bundle.slug,
+      title: bundle.title,
+      description: bundle.description,
+      shortDescription: bundle.shortDescription,
+      price: bundle.price,
+      salePrice: null,
+      currency: 'PKR',
+      categoryId: CATEGORY_IDS[bundle.cat],
+      brandId,
+      gallery,
+      thumbnail: gallery[0]?.url ?? '',
+      rating: 0,
+      reviewCount: 0,
+      stock: 0, // ignored for bundles — availability comes from the components
+      costPrice: cost,
+      averageCost: null,
+      lastPurchaseCost: null,
+      reorderLevel: 0,
+      lowStockThreshold: null,
+      bundleItems: components.map((c) => ({ productId: c.product.id, quantity: c.quantity })),
+      tags: ['Final Stock Sale', 'Combo deal'],
+      specifications: components.map((c) => ({
+        label: 'Includes',
+        value: `${c.quantity} × ${c.product.title}`,
+      })),
+      featured: true,
+      active: bundle.active ?? true,
+      seoTitle: '',
+      seoDescription: bundle.shortDescription,
+      metaKeywords: [],
+    };
+    const existing = bySlug.get(bundle.slug);
+    if (existing) {
+      const { set, before } = diff(existing, data);
+      if (Object.keys(set).length) {
+        ops.push({
+          kind: 'update',
+          path: `products/${existing.id}`,
+          set,
+          before,
+          label: bundle.title,
+          entity: 'product',
+          action: 'product.updated',
+        });
+      }
+    } else {
+      ops.push({
+        kind: 'create',
+        path: `products/${bundle.slug}`,
+        create: data,
+        label: `${bundle.title} — PKR ${bundle.price} (cost ${cost})`,
+        entity: 'product',
+        action: 'product.created',
+      });
+    }
+  }
+
+  // Announcement bar
+  const banners = await db.collection('banners').where('placement', '==', 'announcement').get();
+  if (banners.empty) {
+    ops.push({
+      kind: 'create',
+      path: 'banners/final-stock-sale',
+      create: { ...BANNER, placement: 'announcement', background: '', sortOrder: 0 },
+      label: 'Announcement bar',
+      entity: 'cms',
+      action: 'cms.updated',
+    });
+  } else {
+    const doc = banners.docs[0];
+    const { set, before } = diff(doc.data(), BANNER);
+    if (Object.keys(set).length) {
+      ops.push({
+        kind: 'update',
+        path: `banners/${doc.id}`,
+        set,
+        before,
+        label: 'Announcement bar',
+        entity: 'cms',
+        action: 'cms.updated',
+      });
+    }
+  }
+
+  return ops;
+}
+
+function printPlan(ops) {
+  const fmt = (v) => (v && v.__absent ? '—' : JSON.stringify(serialise(v)));
+  for (const op of ops) {
+    if (op.kind === 'create') {
+      console.log(`+ CREATE ${op.path}  ${op.label}`);
+    } else {
+      const changes = Object.keys(op.set).map(
+        (k) => `${k}: ${fmt(op.before[k])} → ${fmt(op.set[k])}`
+      );
+      console.log(
+        `~ UPDATE ${op.path}  ${op.label}${op.note ? `  [${op.note}]` : ''}\n    ${changes.join('\n    ')}`
+      );
+    }
+    if (op.movement)
+      console.log(
+        `    ledger: adjustment ${op.movement.quantityChange > 0 ? '+' : ''}${op.movement.quantityChange}`
+      );
+  }
+  console.log(`\n${ops.length} change(s).`);
+}
+
+async function apply(ops, backupDir) {
+  if (ops.length > 160) throw new Error('Too many changes for one atomic batch.');
+  const batch = db.batch();
+  const stamp = FieldValue.serverTimestamp();
+  const rollback = { appliedAt: new Date().toISOString(), backupDir, ops: [] };
+
+  for (const op of ops) {
+    const ref = db.doc(op.path);
+    if (op.kind === 'create') {
+      batch.create(ref, { ...op.create, createdAt: stamp, updatedAt: stamp });
+      rollback.ops.push({ kind: 'create', path: op.path });
+    } else {
+      batch.update(ref, { ...op.set, updatedAt: stamp });
+      rollback.ops.push({
+        kind: 'update',
+        path: op.path,
+        before: serialise(op.before),
+        after: serialise(op.set),
+        movement: op.movement ?? null,
+      });
+    }
+    if (op.movement) {
+      batch.create(db.collection('inventory_movements').doc(), {
+        ...op.movement,
+        createdBy: ACTOR,
+        occurredAt: stamp,
+        createdAt: stamp,
+        updatedAt: stamp,
+      });
+    }
+    batch.create(db.collection('audit_logs').doc(), {
+      action: op.movement ? 'inventory.adjusted' : op.action,
+      entity: op.entity,
+      entityId: op.path.split('/')[1],
+      entityLabel: op.label,
+      summary: `${SETUP_LABEL}: ${op.kind === 'create' ? 'created' : Object.keys(op.set).join(', ')}`,
+      before: op.kind === 'create' ? null : serialise(op.before),
+      after: op.kind === 'create' ? serialise(op.create) : serialise(op.set),
+      actor: ACTOR,
+      occurredAt: stamp,
+      createdAt: stamp,
+      updatedAt: stamp,
+    });
+  }
+
+  const file = path.join(BACKUP_ROOT, `rollback-${now()}.json`);
+  fs.writeFileSync(file, JSON.stringify(rollback, null, 2)); // written BEFORE the commit
+  await batch.commit();
+  fs.chmodSync(file, 0o444);
+  console.log(`\n✔ Applied ${ops.length} change(s) atomically.\n  Rollback file: ${file}`);
+}
+
+function revive(value) {
+  if (value && typeof value === 'object' && value.__timestamp)
+    return Timestamp.fromDate(new Date(value.__timestamp));
+  if (Array.isArray(value)) return value.map(revive);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, revive(v)]));
+  return value;
+}
+
+async function rollback(file) {
+  const plan = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const batch = db.batch();
+  const stamp = FieldValue.serverTimestamp();
+  for (const op of plan.ops) {
+    const ref = db.doc(op.path);
+    if (op.kind === 'create') {
+      // Hidden, not deleted: orders may already reference it.
+      batch.update(ref, { active: false, updatedAt: stamp });
+      console.log(`~ hide ${op.path}`);
+      continue;
+    }
+    const restore = {};
+    for (const [key, value] of Object.entries(op.before)) {
+      restore[key] = value && value.__absent ? FieldValue.delete() : revive(value);
+    }
+    if (op.movement) {
+      // Ledger is append-only: reverse with a new movement, using live stock.
+      const snap = await ref.get();
+      const live = snap.data().stock ?? 0;
+      const back = -op.movement.quantityChange;
+      restore.stock = live + back;
+      batch.create(db.collection('inventory_movements').doc(), {
+        ...op.movement,
+        quantityChange: back,
+        stockAfter: live + back,
+        reason: 'Rollback of pre-clearance stock count',
+        notes: '',
+        createdBy: ACTOR,
+        occurredAt: stamp,
+        createdAt: stamp,
+        updatedAt: stamp,
+      });
+    }
+    batch.update(ref, { ...restore, updatedAt: stamp });
+    console.log(`~ restore ${op.path}: ${Object.keys(restore).join(', ')}`);
+  }
+  await batch.commit();
+  console.log('\n✔ Rolled back.');
+}
+
+(async () => {
+  const args = process.argv.slice(2);
+  if (args[0] === '--rollback') {
+    if (!args[1]) throw new Error('Usage: --rollback <rollback-file.json>');
+    await backupEverything('pre-rollback');
+    await rollback(args[1]);
+    return;
+  }
+  const doApply = args.includes('--apply');
+  const backupDir = await backupEverything(doApply ? 'pre-apply' : 'dry-run');
+  const ops = await buildPlan();
+  console.log(doApply ? '\nApplying:\n' : '\nDRY RUN — nothing will be written:\n');
+  printPlan(ops);
+  if (doApply && ops.length) await apply(ops, backupDir);
+  if (!doApply) console.log('\nRe-run with --apply to write these changes.');
+})().catch((error) => {
+  console.error(`\n✖ ${error.message}`);
+  process.exit(1);
+});

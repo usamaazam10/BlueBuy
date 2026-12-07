@@ -95,7 +95,7 @@ export function CartView() {
             </div>
             <TrustSignals
               variant="list"
-              items={['noPayment', 'support']}
+              items={['delivery', 'noPayment', 'support']}
               className="border-border mt-4 border-t pt-4"
             />
           </CartSummary>

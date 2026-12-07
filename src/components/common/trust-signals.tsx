@@ -1,6 +1,11 @@
-import { BadgeCheck, LayoutGrid, MessageCircle, Package, Lock } from 'lucide-react';
+import { BadgeCheck, LayoutGrid, MessageCircle, Package, Lock, Truck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { formatPrice } from '@/lib/format';
+import { CHECKOUT_PRICING_CONFIG } from '@/lib/order';
+
+/** The checkout's flat delivery fee — the same figure the order is charged. */
+const DELIVERY_FEE = CHECKOUT_PRICING_CONFIG.shipping?.flatRate ?? null;
 
 /** One reassurance claim. `detail` is only rendered by the `card` variant. */
 export interface TrustSignal {
@@ -18,8 +23,9 @@ export interface TrustSignal {
  * storefront can never say one thing in one place and something else in another.
  *
  * **Rule for anything added here: it must describe something BlueBuy actually
- * does today.** No shipping, returns, warranty or rating claims live here,
- * because no such policy has been published — advertising one the store cannot
+ * does today.** No returns, warranty or rating claims live here, because no
+ * such policy has been published (delivery is the exception: its flat fee is
+ * the checkout's own config) — advertising one the store cannot
  * honour is worse than saying nothing. Each entry below is a statement about how
  * this store genuinely works: a hand-picked catalogue, an own-label product
  * line, direct human support, and an order flow that takes no card details.
@@ -48,6 +54,15 @@ export const TRUST_SIGNALS = {
     icon: MessageCircle,
     label: 'Customer support',
     detail: 'Need help choosing a product or placing an order? Message us and we will reply.',
+  },
+  // Derived from the checkout config, so the promise always matches the charge.
+  delivery: {
+    id: 'delivery',
+    icon: Truck,
+    label: DELIVERY_FEE ? `${formatPrice(DELIVERY_FEE, 'PKR')} delivery` : 'Delivery arranged',
+    detail: DELIVERY_FEE
+      ? `A flat ${formatPrice(DELIVERY_FEE, 'PKR')} delivery charge per order, added at checkout.`
+      : 'We confirm delivery with you when we confirm your order.',
   },
   noPayment: {
     id: 'no-payment',
