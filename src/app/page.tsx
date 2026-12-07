@@ -11,7 +11,7 @@ import { CategoryShelves } from '@/components/sections/category-shelves';
 import { CtaBanner } from '@/components/sections/cta-banner';
 import { HomepageSeo } from '@/components/sections/homepage-seo';
 import { OrganizationJsonLd } from '@/components/sections/organization-jsonld';
-import { FinalStockSale } from '@/components/sections/final-stock-sale';
+import { SpecialOffers } from '@/components/sections/special-offers';
 import { CatalogSeed } from '@/components/product/catalog-seed';
 import { getRawCatalog } from '@/lib/server/catalog';
 
@@ -20,17 +20,17 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  // Baked into the page (and refreshed live) so the sale band, combos and deals
+  // Baked into the page (and refreshed live) so the offers band, bundles and deals
   // render on first paint instead of waiting for Firestore.
   const raw = await getRawCatalog();
   return (
     <CatalogSeed products={raw.products} categories={raw.categories} brands={raw.brands}>
       <OrganizationJsonLd />
       <HomepageSeo />
-      {/* Sale first while the Final Stock Sale runs (it renders nothing when the
-          campaign is off), then deals, the photo slideshow, categories and
+      {/* Offers first while the offers campaign runs (it renders nothing when
+          the campaign is off), then deals, the photo slideshow, categories and
           product shelves, with brand story and reassurance further down. */}
-      <FinalStockSale />
+      <SpecialOffers />
       <DealsShelf />
       <Hero />
       <TrustStrip />

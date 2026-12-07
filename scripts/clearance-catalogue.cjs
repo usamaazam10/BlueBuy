@@ -240,8 +240,7 @@ const S = {
 // imagery), uploaded to Cloudinary. See scripts/clearance-assets.json.
 const ASSETS = require('./clearance-assets.json');
 
-const SALE_NOTE =
-  'Part of the BlueBuy Final Stock Sale — limited quantities, and once sold these will not be restocked.';
+const SALE_NOTE = 'Special bundle price for a limited time, while stocks last.';
 
 // A bundle's struck-through price is what its items cost bought separately at
 // the clearance prices, so "Save PKR X" is exactly the combo saving.
@@ -305,10 +304,9 @@ const BUNDLES = [
 ];
 
 const BANNER = {
-  message:
-    'BLUEBUY FINAL STOCK SALE — special prices on our remaining collection. Limited quantities, no restocks.',
+  message: 'Limited-time offers: special prices on gadgets, jewellery & more — bundle & save!',
   linkHref: '/products/',
-  linkLabel: 'Shop the sale',
+  linkLabel: 'Shop offers',
   active: true,
 };
 
@@ -564,7 +562,7 @@ async function buildPlan() {
       reorderLevel: 0,
       lowStockThreshold: null,
       bundleItems: components.map((c) => ({ productId: c.product.id, quantity: c.quantity })),
-      tags: ['Final Stock Sale', 'Combo deal'],
+      tags: ['Special offer', 'Bundle deal'],
       specifications: components.map((c) => ({
         label: 'Includes',
         value: `${c.quantity} × ${c.product.title}`,

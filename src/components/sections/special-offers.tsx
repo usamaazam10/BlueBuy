@@ -5,21 +5,27 @@ import Link from 'next/link';
 import { ArrowRight, Gift, Tag, Truck } from 'lucide-react';
 import { useStoreProducts } from '@/hooks/queries';
 import { discountPercent } from '@/lib/product-deals';
-import { FINAL_STOCK_SALE } from '@/constants/campaign';
+import { OFFERS_CAMPAIGN } from '@/constants/campaign';
 import { CHECKOUT_PRICING_CONFIG } from '@/lib/order';
 import { useCurrency } from '@/hooks/use-currency';
+import type { StoreProduct } from '@/types/store';
 import { Container } from '@/components/layout/container';
 import { Button } from '@/components/ui/button';
 import { ShelfHeader } from '@/components/common/shelf-header';
 import { ProductShelf } from '@/components/product/product-shelf';
+import { ProductImage } from '@/components/product/product-image';
+
+/** Saving in currency units (compare-at minus price); 0 when not discounted. */
+const saving = (product: StoreProduct) =>
+  Math.max(0, (product.compareAtPrice ?? product.price) - product.price);
 
 /**
- * The Final Stock Sale, first thing on the homepage: the headline offer on a
- * real photo of the stock, then every in-stock combo deal (biggest saving
- * first). Every figure is derived from the live catalogue — the "up to" saving
- * is the largest real discount, and nothing renders when the campaign is off.
+ * The offers campaign, first thing on the homepage: the headline offer beside a
+ * grid of the products on offer, then every in-stock bundle (biggest saving
+ * first). Every figure comes from the live catalogue — "up to X% off" is the
+ * largest real discount — and nothing renders when the campaign is off.
  */
-export function FinalStockSale() {
+export function SpecialOffers() {
   const { data } = useStoreProducts();
   const { formatPrice } = useCurrency();
   const delivery = CHECKOUT_PRICING_CONFIG.shipping?.flatRate ?? null;
@@ -29,37 +35,40 @@ export function FinalStockSale() {
     () => Math.max(0, ...inStock.map((product) => discountPercent(product) ?? 0)),
     [inStock]
   );
-  const combos = React.useMemo(
-    () =>
-      inStock
-        .filter((product) => product.isBundle)
-        .sort(
-          (a, b) =>
-            (b.compareAtPrice ?? b.price) - b.price - ((a.compareAtPrice ?? a.price) - a.price)
-        ),
+  const bundles = React.useMemo(
+    () => inStock.filter((product) => product.isBundle).sort((a, b) => saving(b) - saving(a)),
     [inStock]
   );
+  // Showcase: bundles first (their covers show what is inside), then the
+  // biggest single-item savings — always real products with real photos.
+  const showcase = React.useMemo(
+    () =>
+      [...bundles, ...inStock.filter((p) => !p.isBundle).sort((a, b) => saving(b) - saving(a))]
+        .filter((product) => product.images.length > 0)
+        .slice(0, 4),
+    [bundles, inStock]
+  );
 
-  if (!FINAL_STOCK_SALE.active) return null;
+  if (!OFFERS_CAMPAIGN.active) return null;
 
   return (
-    <section aria-labelledby="final-stock-sale" className="pt-4 pb-2 sm:pt-6">
+    <section aria-labelledby="special-offers" className="pt-4 pb-2 sm:pt-6">
       <Container>
-        <div className="bg-brand text-brand-foreground grid overflow-hidden rounded-3xl lg:grid-cols-[1.05fr_1fr]">
-          <div className="flex flex-col justify-center gap-4 p-6 sm:p-10">
+        <div className="bg-brand text-brand-foreground grid gap-6 overflow-hidden rounded-3xl p-6 sm:p-10 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+          <div className="flex flex-col gap-4">
             <span className="bg-brand-foreground/15 w-fit rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase">
-              {FINAL_STOCK_SALE.eyebrow} · Limited stock
+              {OFFERS_CAMPAIGN.eyebrow}
             </span>
             <h2
-              id="final-stock-sale"
+              id="special-offers"
               className="font-display text-3xl leading-tight font-bold tracking-tight sm:text-5xl"
             >
-              {FINAL_STOCK_SALE.title}
+              {OFFERS_CAMPAIGN.title}
             </h2>
             <p className="text-brand-foreground/90 text-base sm:text-lg">
-              {FINAL_STOCK_SALE.subtitle}
+              {OFFERS_CAMPAIGN.subtitle}
             </p>
-            <p className="text-brand-foreground/75 text-sm">{FINAL_STOCK_SALE.body}</p>
+            <p className="text-brand-foreground/75 text-sm">{OFFERS_CAMPAIGN.body}</p>
 
             <ul className="flex flex-wrap gap-2 text-sm font-medium">
               {bestDiscount > 0 && (
@@ -67,9 +76,9 @@ export function FinalStockSale() {
                   <Tag className="size-4" aria-hidden /> Up to {bestDiscount}% off
                 </li>
               )}
-              {combos.length > 0 && (
+              {bundles.length > 0 && (
                 <li className="bg-brand-foreground/15 flex items-center gap-1.5 rounded-full px-3 py-1.5">
-                  <Gift className="size-4" aria-hidden /> {combos.length} combo deals
+                  <Gift className="size-4" aria-hidden /> {bundles.length} bundle deals
                 </li>
               )}
               {delivery && (
@@ -83,50 +92,58 @@ export function FinalStockSale() {
             <div className="mt-2 flex flex-wrap gap-3">
               <Button asChild size="lg" className="bg-background text-brand hover:bg-background/90">
                 <Link href="/products/">
-                  Shop the sale <ArrowRight className="size-4" aria-hidden />
+                  Shop the offers <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </Button>
-              {combos.length > 0 && (
+              {bundles.length > 0 && (
                 <Button
                   asChild
                   size="lg"
                   variant="outline"
                   className="border-brand-foreground/40 text-brand-foreground hover:bg-brand-foreground/10 bg-transparent"
                 >
-                  <a href="#combo-deals">See combo deals</a>
+                  <a href="#bundle-deals">See bundle deals</a>
                 </Button>
               )}
             </div>
           </div>
 
-          {/* A real photo of the stock on sale — trust beats a stock image. */}
-          <div className="relative min-h-56 sm:min-h-72">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized local asset */}
-            <img
-              src={FINAL_STOCK_SALE.image}
-              alt={FINAL_STOCK_SALE.imageAlt}
-              width={1800}
-              height={613}
-              fetchPriority="high"
-              className="absolute inset-0 size-full object-cover"
-            />
-          </div>
+          {showcase.length > 0 && (
+            <ul className="grid grid-cols-2 gap-3" aria-label="Products on offer">
+              {showcase.map((product) => (
+                <li key={product.id}>
+                  <Link
+                    href={`/product/${product.slug}`}
+                    className="bg-background ring-brand-foreground/20 block aspect-square overflow-hidden rounded-2xl ring-1 transition-transform hover:-translate-y-0.5"
+                  >
+                    <ProductImage
+                      src={product.images[0].url}
+                      alt={product.images[0].alt || product.title}
+                      seed={product.slug}
+                      accent={product.accent}
+                      className="size-full object-cover"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        {combos.length > 0 && (
-          <div id="combo-deals" className="scroll-mt-24 pt-8">
+        {bundles.length > 0 && (
+          <div id="bundle-deals" className="scroll-mt-24 pt-8">
             <ShelfHeader
               icon={
                 <span className="bg-brand text-brand-foreground flex size-8 items-center justify-center rounded-lg">
                   <Gift className="size-[18px]" aria-hidden />
                 </span>
               }
-              title="Combo deals"
+              title="Bundle & save"
               description="Buy together and pay less than buying each item separately."
               href="/products/"
               className="mb-5"
             />
-            <ProductShelf products={combos} />
+            <ProductShelf products={bundles} />
           </div>
         )}
       </Container>
