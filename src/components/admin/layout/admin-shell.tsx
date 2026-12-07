@@ -1,6 +1,8 @@
 'use client';
 
 import * as React from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/hooks/queries/keys';
 import { Drawer } from '@/components/ui/drawer';
 import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
@@ -12,6 +14,27 @@ import { Topbar } from './topbar';
  */
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
+
+  // The storefront treats its build-time catalogue/CMS snapshot as fresh to save
+  // Firestore reads (see `storefront-cache`). Arriving here from the storefront
+  // in the same tab, mark that snapshot stale so the admin always edits live data.
+  const queryClient = useQueryClient();
+  React.useEffect(() => {
+    for (const key of [
+      queryKeys.products,
+      queryKeys.categories,
+      queryKeys.brands,
+      queryKeys.siteSettings,
+      queryKeys.homepage,
+      queryKeys.footer,
+      queryKeys.contactInformation,
+      queryKeys.navigation,
+      queryKeys.socialLinks,
+      queryKeys.banners,
+    ]) {
+      void queryClient.invalidateQueries({ queryKey: key, exact: true });
+    }
+  }, [queryClient]);
 
   return (
     <div className="bg-background text-foreground min-h-screen">

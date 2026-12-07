@@ -12,19 +12,16 @@ import { CtaBanner } from '@/components/sections/cta-banner';
 import { HomepageSeo } from '@/components/sections/homepage-seo';
 import { OrganizationJsonLd } from '@/components/sections/organization-jsonld';
 import { SpecialOffers } from '@/components/sections/special-offers';
-import { CatalogSeed } from '@/components/product/catalog-seed';
-import { getRawCatalog } from '@/lib/server/catalog';
 
 export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl('/') },
 };
 
-export default async function HomePage() {
-  // Baked into the page (and refreshed live) so the offers band, bundles and deals
-  // render on first paint instead of waiting for Firestore.
-  const raw = await getRawCatalog();
+export default function HomePage() {
+  // The catalogue is seeded for every page by the root layout, so the offers
+  // band, bundles and deals render on first paint without a Firestore read.
   return (
-    <CatalogSeed products={raw.products} categories={raw.categories} brands={raw.brands}>
+    <>
       <OrganizationJsonLd />
       <HomepageSeo />
       {/* Offers first while the offers campaign runs (it renders nothing when
@@ -40,6 +37,6 @@ export default async function HomePage() {
       <CollectionShowcase />
       <FeaturedBrands />
       <CtaBanner />
-    </CatalogSeed>
+    </>
   );
 }

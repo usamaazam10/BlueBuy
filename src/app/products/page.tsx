@@ -2,9 +2,8 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Container } from '@/components/layout/container';
 import { ProductsView } from '@/components/product/products-view';
-import { CatalogSeed } from '@/components/product/catalog-seed';
 import { ProductsStaticList } from '@/components/product/products-static-list';
-import { getRawCatalog, getStoreCatalog } from '@/lib/server/catalog';
+import { getStoreCatalog } from '@/lib/server/catalog';
 import { sortProducts } from '@/lib/catalog-sort';
 import { absoluteUrl } from '@/lib/seo';
 import { OFFERS_CAMPAIGN } from '@/constants/campaign';
@@ -17,8 +16,9 @@ export const metadata: Metadata = {
 };
 
 export default async function ProductsPage() {
-  // Read once per build (memoised) and shared with the product pages.
-  const [raw, catalog] = await Promise.all([getRawCatalog(), getStoreCatalog()]);
+  // Read once per build (memoised) and shared with the product pages; the raw
+  // catalogue is seeded for every page by the root layout.
+  const catalog = await getStoreCatalog();
 
   return (
     <Container className="py-12 sm:py-16">
@@ -36,11 +36,9 @@ export default async function ProductsPage() {
         </p>
       </header>
 
-      <CatalogSeed products={raw.products} categories={raw.categories} brands={raw.brands}>
-        <Suspense fallback={<ProductsStaticList products={sortProducts(catalog, 'featured')} />}>
-          <ProductsView />
-        </Suspense>
-      </CatalogSeed>
+      <Suspense fallback={<ProductsStaticList products={sortProducts(catalog, 'featured')} />}>
+        <ProductsView />
+      </Suspense>
     </Container>
   );
 }

@@ -7,11 +7,13 @@ import type { Category } from '@/types/models';
 import { toStoreCategories } from '@/lib/mappers/store';
 import type { StoreCategory } from '@/types/store';
 import { queryKeys } from './keys';
+import { storefrontCacheOptions } from './storefront-cache';
 
 /** Raw active-categories query. */
 export function useCategoriesQuery() {
   return useQuery<Category[]>({
     queryKey: queryKeys.categories,
+    ...storefrontCacheOptions(),
     queryFn: () => CategoryRepository.listActive(),
   });
 }

@@ -14,6 +14,8 @@
 import * as React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { queryKeys } from '@/hooks/queries/keys';
+import { seedUpdatedAt } from '@/hooks/queries/storefront-cache';
+import type { Brand, Category, Product } from '@/types/models';
 import type {
   SiteSettings,
   Homepage,
@@ -82,6 +84,13 @@ interface QueryProviderProps {
   initialNavigation?: NavItem[] | null;
   initialSocialLinks?: SocialLink[] | null;
   initialBanners?: Banner[] | null;
+  /**
+   * The active catalogue read at build time, seeded on every page so browsing
+   * (header search, product pages, cart) needs no Firestore read.
+   */
+  initialProducts?: Product[] | null;
+  initialCategories?: Category[] | null;
+  initialBrands?: Brand[] | null;
 }
 
 export function QueryProvider({
@@ -93,14 +102,19 @@ export function QueryProvider({
   initialNavigation,
   initialSocialLinks,
   initialBanners,
+  initialProducts,
+  initialCategories,
+  initialBrands,
 }: QueryProviderProps) {
   const [queryClient] = React.useState(() => {
     const client = makeQueryClient();
-    // `updatedAt: 0` marks each build-time snapshot as already stale, so the
-    // browser refetches immediately on mount. The baked values only ever own the
-    // first paint — a CMS change still lands without a rebuild.
+    // On the storefront the build-time snapshot counts as fresh, so browsing
+    // costs no Firestore reads (the free plan's daily allowance is kept for
+    // checkout; see `storefront-cache`). In the admin it is marked stale and
+    // refetched at once, so editors always work on live data.
+    const updatedAt = seedUpdatedAt();
     const seed = <T,>(key: readonly unknown[], value: T | null | undefined) => {
-      if (value) client.setQueryData(key, value, { updatedAt: 0 });
+      if (value) client.setQueryData(key, value, { updatedAt });
     };
     seed(queryKeys.siteSettings, initialSiteSettings);
     seed(queryKeys.homepage, initialHomepage);
@@ -109,6 +123,9 @@ export function QueryProvider({
     seed(queryKeys.navigation, initialNavigation);
     seed(queryKeys.socialLinks, initialSocialLinks);
     seed(queryKeys.banners, initialBanners);
+    seed(queryKeys.products, initialProducts);
+    seed(queryKeys.categories, initialCategories);
+    seed(queryKeys.brands, initialBrands);
     return client;
   });
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;

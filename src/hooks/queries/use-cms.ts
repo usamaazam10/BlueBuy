@@ -37,6 +37,7 @@ import {
   type SocialLink,
 } from '@/types/cms';
 import { queryKeys } from './keys';
+import { storefrontCacheOptions } from './storefront-cache';
 
 /** Give the seed items stable ids so they can be used as list fallbacks. */
 const FALLBACK_NAV: NavItem[] = DEFAULT_NAV_ITEMS.map((item, index) => ({
@@ -53,6 +54,7 @@ const FALLBACK_SOCIAL: SocialLink[] = DEFAULT_SOCIAL_LINKS.map((item, index) => 
 export function useSiteSettings() {
   const query = useQuery<SiteSettings>({
     queryKey: queryKeys.siteSettings,
+    ...storefrontCacheOptions(),
     queryFn: () => SiteSettingsRepository.get(),
     placeholderData: DEFAULT_SITE_SETTINGS,
   });
@@ -64,6 +66,7 @@ export function useSiteSettings() {
 export function useHomepage() {
   const query = useQuery<Homepage>({
     queryKey: queryKeys.homepage,
+    ...storefrontCacheOptions(),
     queryFn: () => HomepageRepository.get(),
     placeholderData: DEFAULT_HOMEPAGE,
   });
@@ -73,6 +76,7 @@ export function useHomepage() {
 export function useFooterContent() {
   const query = useQuery<Footer>({
     queryKey: queryKeys.footer,
+    ...storefrontCacheOptions(),
     queryFn: () => FooterRepository.get(),
     placeholderData: DEFAULT_FOOTER,
   });
@@ -82,6 +86,7 @@ export function useFooterContent() {
 export function useContactInformation() {
   const query = useQuery<ContactInformation>({
     queryKey: queryKeys.contactInformation,
+    ...storefrontCacheOptions(),
     queryFn: () => ContactRepository.get(),
     placeholderData: DEFAULT_CONTACT_INFORMATION,
   });
@@ -94,6 +99,7 @@ export function useContactInformation() {
 export function useNavigationItems() {
   const query = useQuery<NavItem[]>({
     queryKey: queryKeys.navigation,
+    ...storefrontCacheOptions(),
     queryFn: () => NavigationRepository.listActive(),
   });
   const items = useMemo(
@@ -107,6 +113,7 @@ export function useNavigationItems() {
 export function useSocialLinksList() {
   const query = useQuery<SocialLink[]>({
     queryKey: queryKeys.socialLinks,
+    ...storefrontCacheOptions(),
     queryFn: () => SocialLinkRepository.listActive(),
   });
   const items = useMemo(
@@ -120,6 +127,7 @@ export function useSocialLinksList() {
 export function useActiveBanners() {
   const query = useQuery<Banner[]>({
     queryKey: queryKeys.banners,
+    ...storefrontCacheOptions(),
     queryFn: () => BannerRepository.listActive(),
   });
   return { ...query, items: query.data ?? [] };
