@@ -61,6 +61,7 @@ console.log(`Project: ${projectId}`);
 const BACKUP_ROOT = path.resolve(__dirname, '..', '..', 'BlueBuy_Pre_Clearance_Backup_2026-12-07');
 const ACTOR = { uid: null, email: null, label: 'Clearance setup script' };
 const SETUP_LABEL = 'Final Stock Sale setup';
+const SKIP_BACKUP = new Set(['analytics_events', 'analytics_daily']);
 
 // ───────────────────────────── The plan ─────────────────────────────────────
 
@@ -369,6 +370,13 @@ async function backupEverything(label) {
   fs.mkdirSync(dir, { recursive: true });
   const counts = {};
   for (const col of await db.listCollections()) {
+    // Anonymous visitor telemetry: thousands of docs, no business value to
+    // restore, and re-reading it on every run exhausted the free-plan daily
+    // read quota (which also blocks checkout). Business data is all kept.
+    if (SKIP_BACKUP.has(col.id)) {
+      console.log(`  skipping ${col.id} (visitor statistics)`);
+      continue;
+    }
     process.stdout.write(`  backing up ${col.id}… `);
     const docs = await dumpCollection(col);
     console.log(docs.length);
