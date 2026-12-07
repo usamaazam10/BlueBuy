@@ -629,6 +629,35 @@ async function buildPlan() {
     }
   }
 
+  // Homepage curation: the slideshow and "Shop by category" pointed at hidden
+  // products and categories. Point them at what is actually on sale.
+  const homepageRef = db.collection('homepage').doc('main');
+  const homepageSnap = await homepageRef.get();
+  if (homepageSnap.exists) {
+    const idOf = (slug) => bySlug.get(slug)?.id ?? slug; // bundles use their slug as id
+    const { set, before } = diff(homepageSnap.data(), {
+      featuredCategoryIds: [CATEGORY_IDS.fun, CATEGORY_IDS.jewellery, CATEGORY_IDS.cleaning],
+      heroProductIds: [
+        'kids-fun-combo-bubble-gun-lcd-writing-tablet',
+        'butterfly-ring-trio',
+        idOf('ven-dens-vd-pb058-10000mah-power-bank-with-4-built-in-charging-cables'),
+        'butterfly-ring-elegant-crystal-studded-silver-combo',
+        idOf(S.gun),
+      ],
+    });
+    if (Object.keys(set).length) {
+      ops.push({
+        kind: 'update',
+        path: 'homepage/main',
+        set,
+        before,
+        label: 'Homepage curation',
+        entity: 'cms',
+        action: 'cms.updated',
+      });
+    }
+  }
+
   // Announcement bar
   const banners = await db.collection('banners').where('placement', '==', 'announcement').get();
   if (banners.empty) {
