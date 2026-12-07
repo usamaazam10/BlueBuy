@@ -220,7 +220,7 @@ export function CheckoutView() {
                   autoComplete="name"
                   value={form.fullName}
                   onChange={(e) => setField('fullName', e.target.value)}
-                  placeholder="Jane Cooper"
+                  placeholder="Ayesha Khan"
                   aria-invalid={Boolean(errors.fullName)}
                 />
               </Field>
@@ -232,7 +232,7 @@ export function CheckoutView() {
                   autoComplete="tel"
                   value={form.phone}
                   onChange={(e) => setField('phone', e.target.value)}
-                  placeholder="+1 555 123 4567"
+                  placeholder="0300 1234567"
                   aria-invalid={Boolean(errors.phone)}
                 />
               </Field>
@@ -246,7 +246,7 @@ export function CheckoutView() {
                 autoComplete="email"
                 value={form.email}
                 onChange={(e) => setField('email', e.target.value)}
-                placeholder="jane@example.com"
+                placeholder="ayesha@example.com"
                 aria-invalid={Boolean(errors.email)}
               />
             </Field>
@@ -258,7 +258,7 @@ export function CheckoutView() {
                 autoComplete="address-level2"
                 value={form.city}
                 onChange={(e) => setField('city', e.target.value)}
-                placeholder="San Francisco"
+                placeholder="Lahore"
                 aria-invalid={Boolean(errors.city)}
               />
             </Field>
@@ -270,7 +270,7 @@ export function CheckoutView() {
                 autoComplete="street-address"
                 value={form.address}
                 onChange={(e) => setField('address', e.target.value)}
-                placeholder="Street address, apartment, landmark…"
+                placeholder="House no., street, area, nearby landmark…"
                 className="min-h-24"
                 aria-invalid={Boolean(errors.address)}
               />
