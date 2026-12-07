@@ -1,0 +1,66 @@
+{
+  "butterfly-ring-trio": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796639132/bluebuy/products/butterfly-ring-trio_kpvl6z.jpg",
+    "publicId": "bluebuy/products/butterfly-ring-trio_kpvl6z",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 127383
+  },
+  "kids-fun-combo": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796639137/bluebuy/products/kids-fun-combo_rvpy3x.jpg",
+    "publicId": "bluebuy/products/kids-fun-combo_rvpy3x",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 198829
+  },
+  "ring-butterfly": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796639139/bluebuy/products/ring-butterfly_t6ol1e.jpg",
+    "publicId": "bluebuy/products/ring-butterfly_t6ol1e",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 169979
+  },
+  "ring-clock": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796639142/bluebuy/products/ring-clock_zekkfa.jpg",
+    "publicId": "bluebuy/products/ring-clock_zekkfa",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 159802
+  },
+  "ring-crown": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796639145/bluebuy/products/ring-crown_lgv8rb.jpg",
+    "publicId": "bluebuy/products/ring-crown_lgv8rb",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 157821
+  },
+  "ring-crystal": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796639149/bluebuy/products/ring-crystal_np6mkf.jpg",
+    "publicId": "bluebuy/products/ring-crystal_np6mkf",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 199868
+  },
+  "ring-double": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796639153/bluebuy/products/ring-double_iss4k8.jpg",
+    "publicId": "bluebuy/products/ring-double_iss4k8",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 173077
+  },
+  "ring-flower": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796639159/bluebuy/products/ring-flower_ssdwdj.jpg",
+    "publicId": "bluebuy/products/ring-flower_ssdwdj",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 184340
+  }
+}

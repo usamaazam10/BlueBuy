@@ -108,89 +108,105 @@ const NEW_CATEGORY = {
   },
 };
 
-// slug → launch price, physical stock, purchase cost, category, visibility.
+// Clearance pricing (v2, owner-approved): every product shows its PREVIOUS
+// selling price on bluebuy.store struck through (`was` → `price`), and sells at
+// the clearance price (`now` → `salePrice`). The "was" figures are the prices
+// the site actually charged before the sale, so the discount shown is genuine.
+// slug → was, now, physical stock, purchase cost, category, visibility.
 const PRODUCTS = [
   {
     slug: 'bubble-gun-toy-for-kids-fun-automatic-bubble-blaster',
-    price: 749,
+    was: 1400,
+    now: 999,
     stock: 4,
     cost: 500,
     cat: 'fun',
   },
-  { slug: 'lcd-writing-tablet-for-kids', price: 399, stock: 4, cost: 230, cat: 'fun' },
+  { slug: 'lcd-writing-tablet-for-kids', was: 700, now: 549, stock: 4, cost: 230, cat: 'fun' },
   {
     slug: 'ven-dens-vd-pb058-10000mah-power-bank-with-4-built-in-charging-cables',
-    price: 1999,
+    was: 2499,
+    now: 2199,
     stock: 2,
     cost: 1450,
     cat: 'fun',
   },
   {
     slug: 'vacuum-magnetic-phone-holder-for-car-360-adjustable-mount',
-    price: 799,
+    was: 1500,
+    now: 1099,
     stock: 2,
     cost: 550,
     cat: 'fun',
   },
   {
     slug: 'clean-clear-screen-cleaner-spray-for-mobile-laptop-screens',
-    price: 199,
+    was: 250,
+    now: 199,
     stock: 9,
     cost: 100,
     cat: 'cleaning',
   },
   {
     slug: 'elegant-crystal-studded-silver-necklace-set',
-    price: 499,
+    was: 1199,
+    now: 849,
     stock: 4,
     cost: 300,
     cat: 'jewellery',
   },
   {
     slug: 'elegant-butterfly-adjustable-stainless-steel-ring',
-    price: 149,
+    was: 250,
+    now: 199,
     stock: 35,
     cost: 95,
     cat: 'jewellery',
   },
   {
     slug: 'double-layer-necklace-set-stainless-steel',
-    price: 499,
+    was: 900,
+    now: 699,
     stock: 3,
     cost: 310,
     cat: 'jewellery',
   },
   {
     slug: 'korean-jewellery-small-clock-pendant-necklace-stainless-steel',
-    price: 299,
+    was: 500,
+    now: 399,
     stock: 3,
     cost: 170,
     cat: 'jewellery',
   },
   {
     slug: 'white-heart-crystal-curb-chain-bracelet-stainless-steel',
-    price: 599,
+    was: 800,
+    now: 649,
     stock: 2,
     cost: 405,
     cat: 'jewellery',
   },
   {
     slug: 'korean-crystal-flower-pendant-necklace-set-jewellery',
-    price: 299,
+    was: 490,
+    now: 349,
     stock: 1,
     cost: 150,
     cat: 'jewellery',
   },
   {
     slug: 'korean-crystal-crown-round-pendant-necklace-set',
-    price: 299,
+    was: 490,
+    now: 349,
     stock: 2,
     cost: 150,
     cat: 'jewellery',
   },
   {
     slug: 'elegant-korean-butterfly-crystal-necklace-stainless-steel-set',
-    price: 299,
+    was: 490,
+    now: 349,
     stock: 1,
     cost: 150,
     cat: 'jewellery',
@@ -198,7 +214,8 @@ const PRODUCTS = [
   // Real stock, but hidden until the owner sends a photo of the actual unit.
   {
     slug: 'vintage-t9-hair-trimmer',
-    price: 799,
+    was: 1199,
+    now: 899,
     stock: 7,
     cost: 500,
     cat: 'personal',
@@ -215,19 +232,27 @@ const S = {
   flower: 'korean-crystal-flower-pendant-necklace-set-jewellery',
   crown: 'korean-crystal-crown-round-pendant-necklace-set',
   butterfly: 'elegant-korean-butterfly-crystal-necklace-stainless-steel-set',
+  double: 'double-layer-necklace-set-stainless-steel',
   trimmer: 'vintage-t9-hair-trimmer',
 };
+
+// Combo cover images: composited from the products' own photos (no generated
+// imagery), uploaded to Cloudinary. See scripts/clearance-assets.json.
+const ASSETS = require('./clearance-assets.json');
 
 const SALE_NOTE =
   'Part of the BlueBuy Final Stock Sale — limited quantities, and once sold these will not be restocked.';
 
-function ringCombo(necklaceSlug, necklaceName, price) {
+// A bundle's struck-through price is what its items cost bought separately at
+// the clearance prices, so "Save PKR X" is exactly the combo saving.
+function ringCombo(necklaceSlug, necklaceName, price, cover) {
   return {
     slug: `butterfly-ring-${necklaceSlug.split('-').slice(0, 4).join('-')}-combo`,
     title: `Everyday Jewellery Combo – Butterfly Ring + ${necklaceName}`,
-    shortDescription: `1 × Butterfly Adjustable Ring and 1 × ${necklaceName}, together at a combo price.`,
+    shortDescription: `1 × Butterfly Adjustable Ring and 1 × ${necklaceName}, together for less than buying them separately.`,
     description: `An easy everyday pairing: 1 × Elegant Butterfly Adjustable Ring and 1 × ${necklaceName}. Both pieces are shown in the photos. ${SALE_NOTE}`,
     price,
+    cover,
     cat: 'jewellery',
     items: [
       { slug: S.ring, quantity: 1 },
@@ -241,9 +266,10 @@ const BUNDLES = [
     slug: 'kids-fun-combo-bubble-gun-lcd-writing-tablet',
     title: 'Kids Fun Combo – Bubble Gun + LCD Writing Tablet',
     shortDescription:
-      '1 × Bubble Gun Toy and 1 × 8.5-inch LCD Writing Tablet, together at a combo price.',
+      '1 × Bubble Gun Toy and 1 × 8.5-inch LCD Writing Tablet, together for less than buying them separately.',
     description: `Two kids' favourites in one order: 1 × Bubble Gun Toy and 1 × 8.5-inch LCD Writing Tablet. Both items are shown in the photos. ${SALE_NOTE}`,
-    price: 1099,
+    price: 1299,
+    cover: 'kids-fun-combo',
     cat: 'fun',
     items: [
       { slug: S.gun, quantity: 1 },
@@ -255,23 +281,23 @@ const BUNDLES = [
     title: 'Butterfly Ring Trio – 3 Adjustable Butterfly Rings',
     shortDescription: '3 × Elegant Butterfly Adjustable Ring at a trio price — keep one, gift two.',
     description: `Three Elegant Butterfly Adjustable Rings in one order — keep one and share the others. ${SALE_NOTE}`,
-    price: 399,
+    price: 449,
+    cover: 'butterfly-ring-trio',
     cat: 'jewellery',
     items: [{ slug: S.ring, quantity: 3 }],
   },
-  ringCombo(S.flower, 'Crystal Flower Pendant Necklace', 349),
-  ringCombo(S.crown, 'Crystal Crown Round Pendant Necklace', 349),
-  ringCombo(S.butterfly, 'Butterfly Crystal Necklace', 349),
-  ringCombo(S.clock, 'Small Clock Pendant Necklace', 349),
-  ringCombo(S.crystalSet, 'Crystal-Studded Silver Necklace Set', 399),
-  // Double Layer Necklace is NOT offered in a combo: ring 95 + necklace 310 =
-  // 405 cost, above the 399 combo price (below-cost sales need owner approval).
+  ringCombo(S.flower, 'Crystal Flower Pendant Necklace', 449, 'ring-flower'),
+  ringCombo(S.crown, 'Crystal Crown Round Pendant Necklace', 449, 'ring-crown'),
+  ringCombo(S.butterfly, 'Butterfly Crystal Necklace', 449, 'ring-butterfly'),
+  ringCombo(S.clock, 'Small Clock Pendant Necklace', 499, 'ring-clock'),
+  ringCombo(S.crystalSet, 'Crystal-Studded Silver Necklace Set', 899, 'ring-crystal'),
+  ringCombo(S.double, 'Double Layer Necklace Set', 799, 'ring-double'),
   {
     slug: 'hair-trimmer-twin-pack',
     title: 'Hair Trimmer Twin Pack – 2 Hair Trimmers',
     shortDescription: '2 × Hair Trimmer at a twin-pack price.',
     description: `Two hair trimmers in one order — one for you, one to share. ${SALE_NOTE}`,
-    price: 1499,
+    price: 1599,
     cat: 'personal',
     active: false, // with the trimmer: waits for the real photo
     items: [{ slug: S.trimmer, quantity: 2 }],
@@ -419,8 +445,8 @@ async function buildPlan() {
   for (const p of PRODUCTS) {
     const current = bySlug.get(p.slug);
     const wanted = {
-      price: p.price,
-      salePrice: null,
+      price: p.was,
+      salePrice: p.now,
       costPrice: p.cost,
       categoryId: CATEGORY_IDS[p.cat],
       active: p.active ?? true,
@@ -483,7 +509,29 @@ async function buildPlan() {
     );
     if (cost > bundle.price)
       throw new Error(`Bundle ${bundle.slug} is priced below cost (${cost})`);
+    // Struck-through price = the items bought separately at clearance prices.
+    const separately = components.reduce(
+      (sum, c) => sum + PRODUCTS.find((p) => p.slug === c.product.slug).now * c.quantity,
+      0
+    );
+    if (bundle.price >= separately)
+      throw new Error(`Bundle ${bundle.slug} saves nothing vs buying separately (${separately})`);
     const gallery = [];
+    const cover = bundle.cover ? ASSETS[bundle.cover] : null;
+    if (cover) {
+      gallery.push({
+        id: `${bundle.slug}-cover`,
+        url: cover.url,
+        publicId: cover.publicId,
+        alt: bundle.title,
+        width: cover.width,
+        height: cover.height,
+        format: cover.format,
+        bytes: cover.bytes,
+        sortOrder: 0,
+        isPrimary: true,
+      });
+    }
     for (const c of components) {
       const image = primaryImage(c.product);
       if (image && !gallery.some((g) => g.publicId === image.publicId)) {
@@ -500,8 +548,8 @@ async function buildPlan() {
       title: bundle.title,
       description: bundle.description,
       shortDescription: bundle.shortDescription,
-      price: bundle.price,
-      salePrice: null,
+      price: separately,
+      salePrice: bundle.price,
       currency: 'PKR',
       categoryId: CATEGORY_IDS[bundle.cat],
       brandId,

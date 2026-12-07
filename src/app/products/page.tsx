@@ -7,6 +7,7 @@ import { ProductsStaticList } from '@/components/product/products-static-list';
 import { getRawCatalog, getStoreCatalog } from '@/lib/server/catalog';
 import { sortProducts } from '@/lib/catalog-sort';
 import { absoluteUrl } from '@/lib/seo';
+import { FINAL_STOCK_SALE } from '@/constants/campaign';
 
 export const metadata: Metadata = {
   title: 'Products',
@@ -22,12 +23,16 @@ export default async function ProductsPage() {
   return (
     <Container className="py-12 sm:py-16">
       <header className="mb-10 flex max-w-2xl flex-col gap-3">
-        <span className="text-brand text-sm font-semibold tracking-wide uppercase">Shop</span>
+        <span className="text-brand text-sm font-semibold tracking-wide uppercase">
+          {FINAL_STOCK_SALE.active ? `${FINAL_STOCK_SALE.eyebrow} · Limited stock` : 'Shop'}
+        </span>
         <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-          All products
+          {FINAL_STOCK_SALE.active ? FINAL_STOCK_SALE.title : 'All products'}
         </h1>
         <p className="text-muted-foreground text-lg">
-          Search the catalogue, or narrow it down by category and brand.
+          {FINAL_STOCK_SALE.active
+            ? `${FINAL_STOCK_SALE.subtitle} Combo deals first — buy together and save.`
+            : 'Search the catalogue, or narrow it down by category and brand.'}
         </p>
       </header>
 

@@ -16,7 +16,15 @@ import { Reveal } from '@/components/common/motion';
  */
 export function DealsShelf() {
   const { data } = useStoreProducts();
-  const deals = React.useMemo(() => pickDeals(data, 10), [data]);
+  // Combos have their own shelf in the sale band; list single products here.
+  const deals = React.useMemo(
+    () =>
+      pickDeals(
+        data.filter((product) => !product.isBundle),
+        10
+      ),
+    [data]
+  );
 
   if (deals.length === 0) return null;
 

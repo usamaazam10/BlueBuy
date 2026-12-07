@@ -165,6 +165,7 @@ export function toStoreProduct(product: Product, lookups: StoreLookups): StorePr
     rating: product.rating,
     reviewCount: product.reviewCount,
     stock,
+    isBundle: isBundle(product),
     category: categorySlug,
     categoryId: product.categoryId,
     categorySlug,

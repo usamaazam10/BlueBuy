@@ -37,6 +37,8 @@ export interface StoreProduct {
   rating: number;
   reviewCount: number;
   stock: number;
+  /** True for a combo/bundle product (its stock is derived from its parts). */
+  isBundle: boolean;
   /** Category display slug (used for the `?category=` filter + card label). */
   category: string;
   categoryId: string;
