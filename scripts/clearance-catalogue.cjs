@@ -32,11 +32,31 @@
 
 const fs = require('fs');
 const path = require('path');
-const { initializeApp, applicationDefault } = require('firebase-admin/app');
+const { initializeApp, cert } = require('firebase-admin/app');
 const { getFirestore, FieldValue, Timestamp } = require('firebase-admin/firestore');
 
-initializeApp({ credential: applicationDefault() }); // uses GOOGLE_APPLICATION_CREDENTIALS
+// Credentials: GOOGLE_APPLICATION_CREDENTIALS when set, otherwise the
+// (git-ignored) service-account key in the repo root, so the script works from
+// any shell. The project id is read from the key — the SDK can't detect it alone.
+function loadCredential() {
+  const repoRoot = path.resolve(__dirname, '..');
+  const keyPath =
+    process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+    fs
+      .readdirSync(repoRoot)
+      .filter((f) => /-firebase-adminsdk-.*\.json$/.test(f))
+      .map((f) => path.join(repoRoot, f))[0];
+  if (!keyPath || !fs.existsSync(keyPath)) {
+    throw new Error('No service-account key found. Set GOOGLE_APPLICATION_CREDENTIALS.');
+  }
+  const key = JSON.parse(fs.readFileSync(keyPath, 'utf8'));
+  return { credential: cert(key), projectId: key.project_id };
+}
+
+const { credential, projectId } = loadCredential();
+initializeApp({ credential, projectId });
 const db = getFirestore();
+console.log(`Project: ${projectId}`);
 
 const BACKUP_ROOT = path.resolve(__dirname, '..', '..', 'BlueBuy_Pre_Clearance_Backup_2026-12-07');
 const ACTOR = { uid: null, email: null, label: 'Clearance setup script' };
@@ -281,19 +301,11 @@ function serialise(value) {
   return value;
 }
 
+// One query per collection. The app stores no subcollections, and probing each
+// document for them costs a network round trip per doc (minutes on analytics).
 async function dumpCollection(ref) {
   const snap = await ref.get();
-  const docs = [];
-  for (const d of snap.docs) {
-    const entry = { id: d.id, data: serialise(d.data()) };
-    const subs = await d.ref.listCollections();
-    if (subs.length) {
-      entry.subcollections = {};
-      for (const sub of subs) entry.subcollections[sub.id] = await dumpCollection(sub);
-    }
-    docs.push(entry);
-  }
-  return docs;
+  return snap.docs.map((d) => ({ id: d.id, data: serialise(d.data()) }));
 }
 
 /** Read-only export of every collection, verified by reading each file back. */
@@ -302,7 +314,9 @@ async function backupEverything(label) {
   fs.mkdirSync(dir, { recursive: true });
   const counts = {};
   for (const col of await db.listCollections()) {
+    process.stdout.write(`  backing up ${col.id}… `);
     const docs = await dumpCollection(col);
+    console.log(docs.length);
     const file = path.join(dir, `${col.id}.json`);
     fs.writeFileSync(file, JSON.stringify(docs, null, 2));
     const check = JSON.parse(fs.readFileSync(file, 'utf8'));
