@@ -62,5 +62,29 @@
     "height": 1200,
     "format": "jpg",
     "bytes": 184340
+  },
+  "category-fun-gadgets": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796640480/bluebuy/categories/category-fun-gadgets_xg0h9b.jpg",
+    "publicId": "bluebuy/categories/category-fun-gadgets_xg0h9b",
+    "width": 1200,
+    "height": 800,
+    "format": "jpg",
+    "bytes": 177899
+  },
+  "category-fashion-jewellery": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796640478/bluebuy/categories/category-fashion-jewellery_coxioq.jpg",
+    "publicId": "bluebuy/categories/category-fashion-jewellery_coxioq",
+    "width": 1200,
+    "height": 800,
+    "format": "jpg",
+    "bytes": 137092
+  },
+  "category-cleaning-essentials": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796640475/bluebuy/categories/category-cleaning-essentials_lxmkn3.jpg",
+    "publicId": "bluebuy/categories/category-cleaning-essentials_lxmkn3",
+    "width": 1200,
+    "height": 800,
+    "format": "jpg",
+    "bytes": 91382
   }
 }

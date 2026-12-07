@@ -72,14 +72,45 @@ const CATEGORY_IDS = {
   cleaning: 'cleaning-essentials', // created by this script
 };
 
+// Combo covers and category tiles: composited from the products' own photos
+// (no generated or stock imagery), uploaded to Cloudinary. See
+// scripts/clearance-assets.json.
+const ASSETS = require('./clearance-assets.json');
+
+/** Category tile fields from an uploaded asset. */
+const tile = (key) => ({ image: ASSETS[key].url, imagePublicId: ASSETS[key].publicId });
+
+// Tiles show only products in stock (the old ones showed toys and jewellery
+// the store doesn't sell), and every live category is featured so all three
+// appear under "Shop by category".
 const CATEGORY_CHANGES = [
   {
     id: CATEGORY_IDS.fun,
-    set: { name: 'Fun & Gadgets', slug: 'fun-gadgets', sortOrder: 0, active: true },
+    set: {
+      name: 'Fun & Gadgets',
+      slug: 'fun-gadgets',
+      sortOrder: 0,
+      active: true,
+      featured: true,
+      ...tile('category-fun-gadgets'),
+    },
   },
   {
     id: CATEGORY_IDS.jewellery,
-    set: { name: 'Fashion Jewellery', slug: 'fashion-jewellery', sortOrder: 1, active: true },
+    set: {
+      name: 'Fashion Jewellery',
+      slug: 'fashion-jewellery',
+      sortOrder: 1,
+      active: true,
+      featured: true,
+      ...tile('category-fashion-jewellery'),
+    },
+  },
+  {
+    id: CATEGORY_IDS.cleaning,
+    set: { active: true, featured: true, ...tile('category-cleaning-essentials') },
+    // Created by NEW_CATEGORY on the first run; skipped until it exists.
+    optional: true,
   },
   // Only the hair trimmer lives here, and it waits for a real photo.
   {
@@ -235,10 +266,6 @@ const S = {
   double: 'double-layer-necklace-set-stainless-steel',
   trimmer: 'vintage-t9-hair-trimmer',
 };
-
-// Combo cover images: composited from the products' own photos (no generated
-// imagery), uploaded to Cloudinary. See scripts/clearance-assets.json.
-const ASSETS = require('./clearance-assets.json');
 
 const SALE_NOTE = 'Special bundle price for a limited time, while stocks last.';
 
@@ -412,7 +439,10 @@ async function buildPlan() {
   // Categories
   for (const change of CATEGORY_CHANGES) {
     const snap = await db.collection('categories').doc(change.id).get();
-    if (!snap.exists) throw new Error(`Category not found: ${change.id}`);
+    if (!snap.exists) {
+      if (change.optional) continue;
+      throw new Error(`Category not found: ${change.id}`);
+    }
     const { set, before } = diff(snap.data(), change.set);
     if (Object.keys(set).length) {
       ops.push({
