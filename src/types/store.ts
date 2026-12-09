@@ -39,6 +39,8 @@ export interface StoreProduct {
   stock: number;
   /** True for a combo/bundle product (its stock is derived from its parts). */
   isBundle: boolean;
+  /** A bundle's parts (product id + units per bundle); empty for other products. */
+  bundleItems: { productId: string; quantity: number }[];
   /** Category display slug (used for the `?category=` filter + card label). */
   category: string;
   categoryId: string;

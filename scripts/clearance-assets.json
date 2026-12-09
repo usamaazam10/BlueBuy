@@ -102,5 +102,32 @@
     "height": 800,
     "format": "jpg",
     "bytes": 85052
+  },
+  "kids-fun-combo-in-the-box": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796814489/bluebuy/products/kids-fun-combo-in-the-box_yhvbpo.jpg",
+    "publicId": "bluebuy/products/kids-fun-combo-in-the-box_yhvbpo",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 234578,
+    "alt": "what's in the box"
+  },
+  "kids-fun-combo-benefits": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796814491/bluebuy/products/kids-fun-combo-benefits_xggjac.jpg",
+    "publicId": "bluebuy/products/kids-fun-combo-benefits_xggjac",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 208393,
+    "alt": "benefits"
+  },
+  "kids-fun-combo-offer": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796814493/bluebuy/products/kids-fun-combo-offer_c6wrau.jpg",
+    "publicId": "bluebuy/products/kids-fun-combo-offer_c6wrau",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 192212,
+    "alt": "combo price and delivery"
   }
 }

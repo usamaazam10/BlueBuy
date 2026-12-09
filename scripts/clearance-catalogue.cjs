@@ -296,56 +296,83 @@ const BUNDLES = [
   {
     slug: 'kids-fun-combo-bubble-gun-lcd-writing-tablet',
     title: 'Kids Fun Combo – Bubble Gun + LCD Writing Tablet',
-    // Campaign focus product. Copy follows the operating guide's landing-page
-    // structure (outcome → what's included → why → how to use → delivery &
-    // payment) and states only confirmed facts: the component listings plus the
-    // owner's confirmation on 7 Dec 2026 (2 × AA not included, bubble liquid
-    // included, ages 3+). Tablet stylus/battery details are still unconfirmed.
+    // Campaign focus product (Meta ads land here). Copy follows the operating
+    // guide's landing-page structure: outcome → what's in the box → why → how
+    // to use → delivery, payment & replacement → FAQ. Every fact is confirmed by
+    // the owner: 7 Dec 2026 (2 × AA not included, bubble liquid included, ages
+    // 3+) and 9 Dec 2026 (stylus included, lock switch, tablet needs no
+    // batteries, 2–4 working-day delivery, free replacement if damaged —
+    // report within 3 days). The product page lays out headings, bullets and
+    // Q:/A: lines as sections and an FAQ (src/lib/product-content.ts).
     shortDescription:
-      'Active bubble play and calm drawing time in one order: 1 × Bubble Gun + 1 × 8.5-inch LCD Writing Tablet, for less than buying them separately.',
+      'Bubble play outside, quiet drawing time inside: 1 × Bubble Gun with bubble liquid + 1 × 8.5-inch LCD Writing Tablet with stylus, for less than buying them separately.',
     description: [
-      "One order, two kinds of fun. The Bubble Gun gets kids playing outdoors — in the garden, at the park or at a birthday party — and the 8.5-inch LCD Writing Tablet keeps them busy drawing, doodling and practising handwriting when it's time to sit down.",
+      "Bubbles outside, quiet drawing time inside — one combo that keeps kids happily busy. The Bubble Gun turns the garden, the park or a birthday party into bubble play, and the 8.5-inch LCD Writing Tablet is ready for drawing, doodling and handwriting practice when it's time to sit down.",
       '',
       "What's in the box",
-      '• 1 × Bubble Gun Toy — releases a stream of bubbles with a simple, easy-to-use design',
-      '• Bubble liquid — included, so play can start as soon as it arrives',
-      '• 1 × 8.5-inch LCD Writing Tablet — write or draw, then clear the whole screen with one touch',
+      '• 1 × Bubble Gun Toy',
+      '• Bubble liquid, so play can start the day it arrives',
+      '• 1 × 8.5-inch LCD Writing Tablet',
+      '• 1 × Stylus pen for the tablet',
       '',
-      'Why families pick this combo',
-      '• Two kinds of play: active outdoor fun plus quiet drawing and writing time',
+      'Why parents pick this combo',
+      '• Two kinds of play: active outdoor fun plus calm drawing and writing time',
       '• Reusable writing surface — doodles, spellings and sums without using up paper',
-      '• Slim, lightweight tablet that slips into a school bag',
-      '• An easy gift for birthdays, Eid or a play date — two presents in one parcel',
+      '• Lock switch keeps a drawing on the screen until you choose to erase it',
+      '• Slim and light enough to slip into a school bag',
+      '• A ready gift for birthdays, Eid or a play date — two presents in one parcel',
       '• Costs less than buying both items separately',
       '',
-      'How to use the tablet',
-      'Write or draw on the screen, then press the erase button to clear it and start again.',
+      'How to use',
+      '• Bubble Gun: fit 2 × AA batteries, add the bubble liquid and press the trigger',
+      '• Tablet: write or draw with the stylus, then press the erase button to clear the screen',
+      '• Slide the lock switch on to stop a drawing being erased by accident',
       '',
       'Good to know',
       '• Suitable for ages 3+',
       '• The Bubble Gun runs on 2 × AA batteries (not included) — keep a pair ready for the day it arrives',
+      '• The LCD Writing Tablet needs no batteries',
       '',
-      'Delivery & payment',
+      'Delivery, payment & replacement',
+      '• Delivered across Pakistan in 2–4 working days after we confirm your order',
       '• Flat PKR 250 delivery, shown before you place your order',
       '• Cash on delivery — no card details needed',
-      '• Questions before you order? Message us and we will help.',
+      '• Arrived damaged or not working? Message us on WhatsApp within 3 days of delivery and we will send a free replacement',
+      '',
+      'Questions & answers',
+      'Q: Are batteries included?',
+      'A: The Bubble Gun needs 2 × AA batteries, which are not included. The LCD Writing Tablet needs no batteries.',
+      'Q: Is bubble liquid included?',
+      'A: Yes. Bubble liquid comes in the box, so kids can start playing straight away.',
+      'Q: Does the tablet come with a pen?',
+      'A: Yes, a stylus pen is included.',
+      'Q: What age is this combo for?',
+      'A: Ages 3 and up.',
+      'Q: How long does delivery take, and what does it cost?',
+      'A: 2–4 working days across Pakistan after we confirm your order, with a flat PKR 250 delivery charge.',
+      'Q: How do I pay?',
+      'A: Cash on delivery. You pay when the parcel arrives — no card details needed.',
+      'Q: What if something arrives damaged or does not work?',
+      'A: Message us on WhatsApp within 3 days of delivery and we will send a free replacement.',
       '',
       SALE_NOTE,
     ].join('\n'),
     tags: [
-      'Bubble Gun + 8.5-inch LCD Writing Tablet',
-      'Outdoor play and quiet drawing time in one order',
+      'Bubble Gun + 8.5-inch LCD Writing Tablet with stylus',
       'Bubble liquid included · ages 3+',
+      'Delivered in 2–4 working days, cash on delivery',
+      'Free replacement if it arrives damaged',
       'Ready-made gift for birthdays and Eid',
-      'Bundle price — less than buying separately',
     ],
     specifications: [
       { label: 'Age', value: '3+' },
       { label: 'Bubble Gun power', value: '2 × AA batteries (not included)' },
       { label: 'Bubble liquid', value: 'Included' },
       { label: 'Tablet screen', value: '8.5-inch LCD writing surface' },
-      { label: 'Erasing', value: 'One-touch erase button' },
-      { label: 'Best for', value: 'Outdoor play, parties, drawing and handwriting practice' },
+      { label: 'Tablet power', value: 'No batteries needed' },
+      { label: 'Stylus pen', value: 'Included' },
+      { label: 'Erasing', value: 'One-touch erase button, with lock switch' },
+      { label: 'Delivery', value: '2–4 working days across Pakistan · PKR 250' },
     ],
     seoTitle: 'Kids Fun Combo – Bubble Gun + 8.5" LCD Writing Tablet | BlueBuy',
     metaKeywords: [
@@ -356,7 +383,10 @@ const BUNDLES = [
       'birthday gift for kids',
       'drawing tablet for kids',
       'bubble toy',
+      'cash on delivery',
     ],
+    imagesAfterCover: ['kids-fun-combo-in-the-box'],
+    imagesAtEnd: ['kids-fun-combo-benefits', 'kids-fun-combo-offer'],
     price: 1299,
     cover: 'kids-fun-combo',
     cat: 'fun',
@@ -630,6 +660,24 @@ async function buildPlan() {
         isPrimary: true,
       });
     }
+    // Extra uploaded slides: some right after the cover, the rest at the end.
+    const pushAsset = (key) => {
+      const asset = ASSETS[key];
+      if (!asset) throw new Error(`Missing asset ${key} in clearance-assets.json`);
+      gallery.push({
+        id: `${bundle.slug}-${key}`,
+        url: asset.url,
+        publicId: asset.publicId,
+        alt: `${bundle.title} – ${asset.alt ?? key.replace(/-/g, ' ')}`,
+        width: asset.width,
+        height: asset.height,
+        format: asset.format,
+        bytes: asset.bytes,
+        sortOrder: gallery.length,
+        isPrimary: gallery.length === 0,
+      });
+    };
+    (bundle.imagesAfterCover ?? []).forEach(pushAsset);
     for (const c of components) {
       const image = primaryImage(c.product);
       if (image && !gallery.some((g) => g.publicId === image.publicId)) {
@@ -642,6 +690,7 @@ async function buildPlan() {
         });
       }
     }
+    (bundle.imagesAtEnd ?? []).forEach(pushAsset);
     const data = {
       slug: bundle.slug,
       title: bundle.title,

@@ -148,7 +148,12 @@ export function ProductGallery({ product }: ProductGalleryProps) {
 
       {/* Thumbnails */}
       {count > 1 && (
-        <div className="flex flex-wrap gap-3" role="tablist" aria-label="Product images">
+        // One swipeable row on phones so the price and buttons stay near the top.
+        <div
+          className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:gap-3 sm:overflow-visible"
+          role="tablist"
+          aria-label="Product images"
+        >
           {images.map((image, index) => (
             <button
               key={image.url}
@@ -158,7 +163,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
               aria-label={`View image ${index + 1}`}
               onClick={() => setActive(index)}
               className={cn(
-                'bg-secondary/40 focus-visible:ring-ring relative aspect-square w-20 overflow-hidden rounded-xl border-2 transition-colors outline-none focus-visible:ring-2',
+                'bg-secondary/40 focus-visible:ring-ring relative aspect-square w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-colors outline-none focus-visible:ring-2 sm:w-20',
                 index === active ? 'border-brand' : 'hover:border-border border-transparent'
               )}
             >

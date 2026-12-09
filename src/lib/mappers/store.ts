@@ -166,6 +166,10 @@ export function toStoreProduct(product: Product, lookups: StoreLookups): StorePr
     reviewCount: product.reviewCount,
     stock,
     isBundle: isBundle(product),
+    bundleItems: (product.bundleItems ?? []).map((item) => ({
+      productId: item.productId,
+      quantity: item.quantity,
+    })),
     category: categorySlug,
     categoryId: product.categoryId,
     categorySlug,

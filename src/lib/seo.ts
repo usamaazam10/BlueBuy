@@ -34,7 +34,9 @@ export function buildProductMetadata(product: StoreProduct): Metadata {
   const images = product.thumbnail ? [{ url: product.thumbnail, alt: product.title }] : undefined;
 
   return {
-    title,
+    // The root layout appends "| BlueBuy"; an SEO title that already names the
+    // store is used as-is so the tab doesn't read "… | BlueBuy | BlueBuy".
+    title: title.includes(SITE_CONFIG.name) ? { absolute: title } : title,
     description,
     keywords: product.metaKeywords.length > 0 ? product.metaKeywords : undefined,
     alternates: { canonical: url },

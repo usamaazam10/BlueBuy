@@ -12,6 +12,10 @@ import { Badge } from '@/components/ui/badge';
 import { Rating } from '@/components/product/rating';
 import { ProductGallery } from '@/components/product/product-gallery';
 import { ProductPurchase } from '@/components/product/product-purchase';
+import { BundleContents } from '@/components/product/bundle-contents';
+import { ProductStory } from '@/components/product/product-story';
+import { StickyBuyBar } from '@/components/product/sticky-buy-bar';
+import { parseProductContent } from '@/lib/product-content';
 import { ProductGrid } from '@/components/product/product-grid';
 import { SectionTitle } from '@/components/common/section-title';
 import { TrustSignals } from '@/components/common/trust-signals';
@@ -89,6 +93,17 @@ export function ProductDetail({ slug, initialProduct, initialRelated }: ProductD
     product?.price,
     product?.currency,
   ]);
+
+  const content = React.useMemo(
+    () => parseProductContent(product.description),
+    [product.description]
+  );
+  // A structured description is laid out as sections below the fold, so the
+  // top of the page carries only the short outcome-led summary.
+  const summary = content.structured
+    ? product.shortDescription || content.intro[0] || ''
+    : product.description;
+  const purchaseRef = React.useRef<HTMLDivElement>(null);
 
   const outOfStock = product.stock <= 0;
   const lowStock = product.stock > 0 && product.stock <= 5;
@@ -177,9 +192,11 @@ export function ProductDetail({ slug, initialProduct, initialRelated }: ProductD
               )}
             </div>
 
-            <p className="text-muted-foreground text-pretty whitespace-pre-line">
-              {product.description}
-            </p>
+            {summary && (
+              <p className="text-muted-foreground text-pretty whitespace-pre-line">{summary}</p>
+            )}
+
+            {product.isBundle && <BundleContents bundle={product} catalogue={data} />}
 
             {/* Stock status */}
             <p className="flex items-center gap-2 text-sm">
@@ -193,7 +210,9 @@ export function ProductDetail({ slug, initialProduct, initialRelated }: ProductD
               )}
             </p>
 
-            <ProductPurchase product={product} />
+            <div ref={purchaseRef}>
+              <ProductPurchase product={product} />
+            </div>
 
             {/* Highlights */}
             {product.highlights.length > 0 && (
@@ -235,7 +254,11 @@ export function ProductDetail({ slug, initialProduct, initialRelated }: ProductD
             </dl>
           </section>
         )}
+
+        {content.structured && <ProductStory product={product} content={content} />}
       </Container>
+
+      <StickyBuyBar product={product} targetRef={purchaseRef} />
 
       {/* Related products */}
       {related.length > 0 && (

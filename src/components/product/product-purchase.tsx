@@ -12,25 +12,35 @@ interface ProductPurchaseProps {
   product: StoreProduct;
 }
 
-/** Quantity + purchase controls (add to cart, buy now) for the details page. */
-export function ProductPurchase({ product }: ProductPurchaseProps) {
+/**
+ * "Buy it now" is add-to-cart plus an immediate jump to checkout — it skips
+ * the cart drawer rather than bypassing the cart, so pricing and stock
+ * decrementing still flow through the normal order path. Shared by the main
+ * purchase box, the closing call to action and the sticky mobile bar.
+ */
+export function useBuyNow(product: StoreProduct) {
   const router = useRouter();
   const { addItem } = useCart();
-  const [quantity, setQuantity] = React.useState(1);
   const [buyingNow, setBuyingNow] = React.useState(false);
   const outOfStock = product.stock <= 0;
 
-  /**
-   * "Buy it now" is add-to-cart plus an immediate jump to checkout — it skips
-   * the cart drawer rather than bypassing the cart, so pricing and stock
-   * decrementing still flow through the normal order path.
-   */
-  function handleBuyNow() {
-    if (outOfStock || buyingNow) return;
-    addItem(product, quantity);
-    setBuyingNow(true);
-    router.push('/checkout');
-  }
+  const buyNow = React.useCallback(
+    (quantity = 1) => {
+      if (outOfStock || buyingNow) return;
+      addItem(product, quantity);
+      setBuyingNow(true);
+      router.push('/checkout');
+    },
+    [addItem, buyingNow, outOfStock, product, router]
+  );
+
+  return { buyNow, buyingNow, outOfStock };
+}
+
+/** Quantity + purchase controls (add to cart, buy now) for the details page. */
+export function ProductPurchase({ product }: ProductPurchaseProps) {
+  const [quantity, setQuantity] = React.useState(1);
+  const { buyNow, buyingNow, outOfStock } = useBuyNow(product);
 
   return (
     <div className="flex flex-col gap-4">
@@ -57,7 +67,7 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
           type="button"
           variant="outline"
           size="lg"
-          onClick={handleBuyNow}
+          onClick={() => buyNow(quantity)}
           disabled={outOfStock || buyingNow}
           className="flex-1"
         >
