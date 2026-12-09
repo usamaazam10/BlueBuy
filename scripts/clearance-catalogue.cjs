@@ -184,6 +184,10 @@ const PRODUCTS = [
     stock: 9,
     cost: 100,
     cat: 'cleaning',
+    // The old photos showed a facial-spray label; these carry the real
+    // product's wording ("Mobile Screen Cleaner & Multisurfaces").
+    galleryAssets: ['spray-screen-cleaner', 'spray-screen-cleaner-office'],
+    note: 'The cleaning cloth in the photo shows how to use the spray; it is not part of this product.',
   },
   {
     slug: 'elegant-crystal-studded-silver-necklace-set',
@@ -456,6 +460,7 @@ const BUNDLES = [
     shortDescription: '3 × Elegant Butterfly Adjustable Ring at a trio price — keep one, gift two.',
     description: `Three Elegant Butterfly Adjustable Rings in one order — keep one and share the others. ${SALE_NOTE}`,
     price: 449,
+    active: false, // retired 9 Dec: three identical rings is not an attractive gift
     cover: 'butterfly-ring-trio',
     cat: 'jewellery',
     items: [{ slug: S.ring, quantity: 3 }],
@@ -477,6 +482,7 @@ const BUNDLES = [
       SALE_NOTE,
     ].join('\n'),
     price: 699,
+    active: false, // retired 9 Dec: nobody wants five of the same ring
     cover: 'offer-ring-5-pack',
     cat: 'jewellery',
     items: [{ slug: S.ring, quantity: 5 }],
@@ -515,9 +521,43 @@ const BUNDLES = [
     shortDescription: '2 × Hair Trimmer at a twin-pack price.',
     description: `Two hair trimmers in one order — one for you, one to share. ${SALE_NOTE}`,
     price: 1599,
+    active: false, // retired 9 Dec: replaced by the His & Hers gift set
     cover: 'trimmer-twin-pack',
     cat: 'personal',
     items: [{ slug: S.trimmer, quantity: 2 }],
+  },
+  {
+    // High-margin gift for couples, weddings and Eid — a worthwhile ad target.
+    slug: 'his-hers-gift-set',
+    title: 'His & Hers Gift Set – Vintage T9 Trimmer + Crystal Necklace Set',
+    shortDescription:
+      'A gift for two: the Vintage T9 Hair Trimmer for him and the Crystal-Studded Silver Necklace Set for her.',
+    description: [
+      'One parcel, two happy people. The Vintage T9 Hair Trimmer for him and the Elegant Crystal-Studded Silver Necklace Set for her — an easy gift for a wedding, an anniversary or Eid.',
+      '',
+      "What's in the box",
+      '• 1 × Vintage T9 Hair Trimmer — cordless and rechargeable, with 4 guide combs (1.5, 2, 3 and 4 mm), a USB charging cable, a cleaning brush and oil',
+      '• 1 × Elegant Crystal-Studded Silver Necklace Set',
+      '',
+      'Delivery & payment',
+      '• Delivered across Pakistan in 2–4 working days after we confirm your order',
+      '• Flat PKR 250 delivery · cash on delivery',
+      '• Arrived damaged or not working? Message us on WhatsApp within 3 days of delivery and we will send a free replacement',
+      '',
+      SALE_NOTE,
+    ].join('\n'),
+    tags: [
+      'Trimmer for him + necklace set for her',
+      'Ready-made wedding, anniversary and Eid gift',
+      'Cash on delivery across Pakistan',
+    ],
+    price: 1599,
+    cover: 'offer-his-hers-gift-set',
+    cat: 'personal',
+    items: [
+      { slug: S.trimmer, quantity: 1 },
+      { slug: S.crystalSet, quantity: 1 },
+    ],
   },
 ];
 
@@ -551,11 +591,11 @@ const HERO_BANNERS = [
     href: '/products?category=fun-gadgets',
   },
   {
-    id: 'hero-trimmer-twin-pack',
-    title: 'Vintage T9 trimmer — 2 for PKR 1,599',
-    subtitle: 'One for you, one to gift. Cash on delivery across Pakistan.',
-    ctaLabel: 'Shop the twin pack',
-    href: '/product/hair-trimmer-twin-pack',
+    id: 'hero-his-hers-gift-set',
+    title: 'His & Hers gift set — PKR 1,599',
+    subtitle: 'Vintage T9 trimmer for him, crystal necklace set for her. Cash on delivery.',
+    ctaLabel: 'Shop the gift set',
+    href: '/product/his-hers-gift-set',
   },
 ];
 
@@ -709,6 +749,27 @@ async function buildPlan() {
       active: p.active ?? true,
     };
     if (setStock) wanted.stock = p.stock;
+    if (p.galleryAssets) {
+      wanted.gallery = p.galleryAssets.map((key, index) => {
+        const asset = ASSETS[key];
+        return {
+          id: `${p.slug}-${key}`,
+          url: asset.url,
+          publicId: asset.publicId,
+          alt: asset.alt ?? current.title,
+          width: asset.width,
+          height: asset.height,
+          format: asset.format,
+          bytes: asset.bytes,
+          sortOrder: index,
+          isPrimary: index === 0,
+        };
+      });
+      wanted.thumbnail = wanted.gallery[0].url;
+    }
+    if (p.note && !String(current.description ?? '').includes(p.note)) {
+      wanted.description = `${current.description ?? ''}\n\n${p.note}`.trim();
+    }
     const { set, before } = diff(current, wanted);
     if (!Object.keys(set).length) continue;
     const op = {
@@ -905,7 +966,7 @@ async function buildPlan() {
       })),
       heroProductIds: [
         'kids-fun-combo-bubble-gun-lcd-writing-tablet',
-        'butterfly-ring-trio',
+        'his-hers-gift-set',
         idOf('ven-dens-vd-pb058-10000mah-power-bank-with-4-built-in-charging-cables'),
         'butterfly-ring-elegant-crystal-studded-silver-combo',
         idOf(S.gun),

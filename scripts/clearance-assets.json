@@ -139,20 +139,20 @@
     "bytes": 174252
   },
   "offer-holder-free-spray": {
-    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796819159/bluebuy/products/offer-holder-free-spray_zs6lip.jpg",
-    "publicId": "bluebuy/products/offer-holder-free-spray_zs6lip",
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796821185/bluebuy/products/offer-holder-free-spray_xkmujy.jpg",
+    "publicId": "bluebuy/products/offer-holder-free-spray_xkmujy",
     "width": 1200,
     "height": 1200,
     "format": "jpg",
-    "bytes": 176745
+    "bytes": 190543
   },
   "offer-powerbank-free-spray": {
-    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796819161/bluebuy/products/offer-powerbank-free-spray_cxlipl.jpg",
-    "publicId": "bluebuy/products/offer-powerbank-free-spray_cxlipl",
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796821187/bluebuy/products/offer-powerbank-free-spray_iqfodu.jpg",
+    "publicId": "bluebuy/products/offer-powerbank-free-spray_iqfodu",
     "width": 1200,
     "height": 1200,
     "format": "jpg",
-    "bytes": 149096
+    "bytes": 162912
   },
   "offer-ring-5-pack": {
     "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796819162/bluebuy/products/offer-ring-5-pack_dkllhs.jpg",
@@ -179,12 +179,12 @@
     "bytes": 114667
   },
   "hero-gadgets-free-cleaner": {
-    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796820577/bluebuy/banners/hero-gadgets-free-cleaner_pmzgiv.jpg",
-    "publicId": "bluebuy/banners/hero-gadgets-free-cleaner_pmzgiv",
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796821191/bluebuy/banners/hero-gadgets-free-cleaner_mb5q0n.jpg",
+    "publicId": "bluebuy/banners/hero-gadgets-free-cleaner_mb5q0n",
     "width": 1600,
     "height": 800,
     "format": "jpg",
-    "bytes": 103718
+    "bytes": 106486
   },
   "hero-trimmer-twin-pack": {
     "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796820578/bluebuy/banners/hero-trimmer-twin-pack_d3487f.jpg",
@@ -193,5 +193,39 @@
     "height": 800,
     "format": "jpg",
     "bytes": 112966
+  },
+  "spray-screen-cleaner": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796821181/bluebuy/products/spray-screen-cleaner_vyo4ts.jpg",
+    "publicId": "bluebuy/products/spray-screen-cleaner_vyo4ts",
+    "width": 1024,
+    "height": 1024,
+    "format": "jpg",
+    "bytes": 143951,
+    "alt": "Clean & Clear mobile screen cleaner spray beside a laptop"
+  },
+  "spray-screen-cleaner-office": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796821183/bluebuy/products/spray-screen-cleaner-office_cberqe.jpg",
+    "publicId": "bluebuy/products/spray-screen-cleaner-office_cberqe",
+    "width": 1087,
+    "height": 1447,
+    "format": "jpg",
+    "bytes": 179453,
+    "alt": "Clean & Clear mobile screen cleaner spray bottle"
+  },
+  "offer-his-hers-gift-set": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796821189/bluebuy/products/offer-his-hers-gift-set_ikpsyk.jpg",
+    "publicId": "bluebuy/products/offer-his-hers-gift-set_ikpsyk",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 208537
+  },
+  "hero-his-hers-gift-set": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796821193/bluebuy/banners/hero-his-hers-gift-set_twsxdz.jpg",
+    "publicId": "bluebuy/banners/hero-his-hers-gift-set_twsxdz",
+    "width": 1600,
+    "height": 800,
+    "format": "jpg",
+    "bytes": 111994
   }
 }
