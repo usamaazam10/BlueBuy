@@ -156,7 +156,7 @@ const PRODUCTS = [
     slug: 'bubble-gun-toy-for-kids-fun-automatic-bubble-blaster',
     was: 1400,
     now: 999,
-    stock: 4,
+    stock: 3, // 4 counted on 7 Dec; 1 sold outside the website (adjusted 9 Dec)
     cost: 500,
     cat: 'fun',
   },
@@ -270,24 +270,78 @@ const S = {
   butterfly: 'elegant-korean-butterfly-crystal-necklace-stainless-steel-set',
   double: 'double-layer-necklace-set-stainless-steel',
   trimmer: 'vintage-t9-hair-trimmer',
+  bracelet: 'white-heart-crystal-curb-chain-bracelet-stainless-steel',
+  holder: 'vacuum-magnetic-phone-holder-for-car-360-adjustable-mount',
+  powerBank: 'ven-dens-vd-pb058-10000mah-power-bank-with-4-built-in-charging-cables',
+  spray: 'clean-clear-screen-cleaner-spray-for-mobile-laptop-screens',
 };
+
+/** A product's clearance selling price, for "you pay only the main item" offers. */
+const nowPrice = (slug) => PRODUCTS.find((p) => p.slug === slug).now;
 
 const SALE_NOTE = 'Special bundle price for a limited time, while stocks last.';
 
 // A bundle's struck-through price is what its items cost bought separately at
 // the clearance prices, so "Save PKR X" is exactly the combo saving.
-function ringCombo(necklaceSlug, necklaceName, price, cover) {
+//
+// Stock-clearing offers (owner-approved 9 Dec 2026): the slow-moving small
+// items (35 rings, 9 sprays) ride along FREE with a main item, at the main
+// item's own price, so each offer still clears cost with margin to spare.
+function freeRingCombo(necklaceSlug, necklaceName, cover) {
+  const price = nowPrice(necklaceSlug);
   return {
     slug: `butterfly-ring-${necklaceSlug.split('-').slice(0, 4).join('-')}-combo`,
-    title: `Everyday Jewellery Combo – Butterfly Ring + ${necklaceName}`,
-    shortDescription: `1 × Butterfly Adjustable Ring and 1 × ${necklaceName}, together for less than buying them separately.`,
-    description: `An easy everyday pairing: 1 × Elegant Butterfly Adjustable Ring and 1 × ${necklaceName}. Both pieces are shown in the photos. ${SALE_NOTE}`,
+    title: `${necklaceName} + FREE Butterfly Ring`,
+    shortDescription: `Get the ${necklaceName} at its own price, PKR ${price.toLocaleString('en-US')}, and an Elegant Butterfly Adjustable Ring free.`,
+    description: [
+      `Buy the ${necklaceName} and the Elegant Butterfly Adjustable Ring comes free — you pay only PKR ${price.toLocaleString('en-US')}.`,
+      '',
+      "What's in the box",
+      `• 1 × ${necklaceName}`,
+      '• 1 × Elegant Butterfly Adjustable Ring (free)',
+      '',
+      'Good to know',
+      '• The ring is adjustable, so it fits most fingers',
+      '• A ready gift set for weddings, Eid or birthdays',
+      '',
+      SALE_NOTE,
+    ].join('\n'),
     price,
     cover,
     cat: 'jewellery',
     items: [
       { slug: S.ring, quantity: 1 },
       { slug: necklaceSlug, quantity: 1 },
+    ],
+  };
+}
+
+/** A main item with one free screen-cleaner spray, at the main item's own price. */
+function freeSprayCombo({ slug, mainSlug, mainName, title, cover, cat, why }) {
+  const price = nowPrice(mainSlug);
+  return {
+    slug,
+    title,
+    shortDescription: `The ${mainName} at its own price, PKR ${price.toLocaleString('en-US')}, with a screen cleaner spray free.`,
+    description: [
+      `${why} Buy the ${mainName} and get a screen cleaner spray free — you pay only PKR ${price.toLocaleString('en-US')}.`,
+      '',
+      "What's in the box",
+      `• 1 × ${mainName}`,
+      '• 1 × Clean & Clear Mobile Screen Cleaner spray (free)',
+      '',
+      'Delivery & payment',
+      '• Delivered across Pakistan in 2–4 working days after we confirm your order',
+      '• Flat PKR 250 delivery · cash on delivery',
+      '',
+      SALE_NOTE,
+    ].join('\n'),
+    price,
+    cover,
+    cat,
+    items: [
+      { slug: mainSlug, quantity: 1 },
+      { slug: S.spray, quantity: 1 },
     ],
   };
 }
@@ -405,12 +459,55 @@ const BUNDLES = [
     cat: 'jewellery',
     items: [{ slug: S.ring, quantity: 3 }],
   },
-  ringCombo(S.flower, 'Crystal Flower Pendant Necklace', 449, 'ring-flower'),
-  ringCombo(S.crown, 'Crystal Crown Round Pendant Necklace', 449, 'ring-crown'),
-  ringCombo(S.butterfly, 'Butterfly Crystal Necklace', 449, 'ring-butterfly'),
-  ringCombo(S.clock, 'Small Clock Pendant Necklace', 499, 'ring-clock'),
-  ringCombo(S.crystalSet, 'Crystal-Studded Silver Necklace Set', 899, 'ring-crystal'),
-  ringCombo(S.double, 'Double Layer Necklace Set', 799, 'ring-double'),
+  {
+    slug: 'butterfly-ring-5-pack',
+    title: 'Butterfly Ring 5-Pack – 5 Adjustable Butterfly Rings',
+    shortDescription:
+      '5 × Elegant Butterfly Adjustable Ring for PKR 699 — one for you and four to gift.',
+    description: [
+      'Five Elegant Butterfly Adjustable Rings in one order — easy gifts for sisters, cousins and friends, or favours for a mehndi or birthday.',
+      '',
+      "What's in the box",
+      '• 5 × Elegant Butterfly Adjustable Ring',
+      '',
+      'Good to know',
+      '• Adjustable, so each ring fits most fingers',
+      '',
+      SALE_NOTE,
+    ].join('\n'),
+    price: 699,
+    cover: 'offer-ring-5-pack',
+    cat: 'jewellery',
+    items: [{ slug: S.ring, quantity: 5 }],
+  },
+  freeRingCombo(S.flower, 'Crystal Flower Pendant Necklace', 'ring-flower'),
+  freeRingCombo(S.crown, 'Crystal Crown Round Pendant Necklace', 'ring-crown'),
+  freeRingCombo(S.butterfly, 'Butterfly Crystal Necklace', 'ring-butterfly'),
+  freeRingCombo(S.clock, 'Small Clock Pendant Necklace', 'ring-clock'),
+  freeRingCombo(S.crystalSet, 'Crystal-Studded Silver Necklace Set', 'ring-crystal'),
+  freeRingCombo(S.double, 'Double Layer Necklace Set', 'ring-double'),
+  {
+    ...freeRingCombo(S.bracelet, 'White Heart Crystal Bracelet', 'offer-bracelet-free-ring'),
+    slug: 'white-heart-bracelet-free-ring-combo',
+  },
+  freeSprayCombo({
+    slug: 'car-phone-holder-free-screen-cleaner',
+    mainSlug: S.holder,
+    mainName: 'Vacuum Magnetic Car Phone Holder',
+    title: 'Car Phone Holder + FREE Screen Cleaner',
+    cover: 'offer-holder-free-spray',
+    cat: 'fun',
+    why: 'Keep your phone in view on the dashboard and its screen spotless.',
+  }),
+  freeSprayCombo({
+    slug: 'power-bank-free-screen-cleaner',
+    mainSlug: S.powerBank,
+    mainName: 'Ven-Dens 10000mAh Power Bank',
+    title: 'Power Bank + FREE Screen Cleaner',
+    cover: 'offer-powerbank-free-spray',
+    cat: 'fun',
+    why: 'Charge on the go with the built-in cables, and keep your screen clean too.',
+  }),
   {
     slug: 'hair-trimmer-twin-pack',
     title: 'Hair Trimmer Twin Pack – 2 Hair Trimmers',

@@ -129,5 +129,37 @@
     "format": "jpg",
     "bytes": 192212,
     "alt": "combo price and delivery"
+  },
+  "offer-bracelet-free-ring": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796819157/bluebuy/products/offer-bracelet-free-ring_bevlkl.jpg",
+    "publicId": "bluebuy/products/offer-bracelet-free-ring_bevlkl",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 174252
+  },
+  "offer-holder-free-spray": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796819159/bluebuy/products/offer-holder-free-spray_zs6lip.jpg",
+    "publicId": "bluebuy/products/offer-holder-free-spray_zs6lip",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 176745
+  },
+  "offer-powerbank-free-spray": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796819161/bluebuy/products/offer-powerbank-free-spray_cxlipl.jpg",
+    "publicId": "bluebuy/products/offer-powerbank-free-spray_cxlipl",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 149096
+  },
+  "offer-ring-5-pack": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796819162/bluebuy/products/offer-ring-5-pack_dkllhs.jpg",
+    "publicId": "bluebuy/products/offer-ring-5-pack_dkllhs",
+    "width": 1200,
+    "height": 1200,
+    "format": "jpg",
+    "bytes": 149307
   }
 }
