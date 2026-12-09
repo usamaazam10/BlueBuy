@@ -279,7 +279,8 @@ const S = {
 /** A product's clearance selling price, for "you pay only the main item" offers. */
 const nowPrice = (slug) => PRODUCTS.find((p) => p.slug === slug).now;
 
-const SALE_NOTE = 'Special bundle price for a limited time, while stocks last.';
+// No scarcity or stock-ending wording anywhere (owner's rule, 9 Dec 2026).
+const SALE_NOTE = 'Bundle price — less than buying each item separately.';
 
 // A bundle's struck-through price is what its items cost bought separately at
 // the clearance prices, so "Save PKR X" is exactly the combo saving.
@@ -521,11 +522,42 @@ const BUNDLES = [
 ];
 
 const BANNER = {
-  message: 'Limited-time offers: special prices on gadgets, jewellery & more — bundle & save!',
+  message: 'Free gifts with jewellery & gadgets · Kids Fun Combo PKR 1,299 · Cash on delivery',
   linkHref: '/products/',
   linkLabel: 'Shop offers',
   active: true,
 };
+
+const HERO_BANNERS = [
+  {
+    id: 'hero-jewellery-free-ring',
+    title: 'Jewellery gift sets with a FREE ring',
+    subtitle: 'Every necklace and bracelet set comes with a Butterfly Ring — free.',
+    ctaLabel: 'Shop gift sets',
+    href: '/products?category=fashion-jewellery',
+  },
+  {
+    id: 'hero-kids-fun-combo',
+    title: 'Bubbles outside. Drawing inside.',
+    subtitle: 'Bubble Gun + 8.5" LCD Writing Tablet — both for PKR 1,299.',
+    ctaLabel: 'Shop the combo',
+    href: '/product/kids-fun-combo-bubble-gun-lcd-writing-tablet',
+  },
+  {
+    id: 'hero-gadgets-free-cleaner',
+    title: 'Gadgets with a FREE screen cleaner',
+    subtitle: 'Power bank or car phone holder — the screen cleaner is on us.',
+    ctaLabel: 'Shop gadgets',
+    href: '/products?category=fun-gadgets',
+  },
+  {
+    id: 'hero-trimmer-twin-pack',
+    title: 'Vintage T9 trimmer — 2 for PKR 1,599',
+    subtitle: 'One for you, one to gift. Cash on delivery across Pakistan.',
+    ctaLabel: 'Shop the twin pack',
+    href: '/product/hair-trimmer-twin-pack',
+  },
+];
 
 // ───────────────────────────── Helpers ──────────────────────────────────────
 
@@ -862,6 +894,15 @@ async function buildPlan() {
         CATEGORY_IDS.personal,
         CATEGORY_IDS.cleaning,
       ],
+      // Photo slides (1600×800, real product photos, copy overlaid by the site).
+      heroBanners: HERO_BANNERS.map((banner) => ({
+        id: banner.id,
+        image: ASSETS[banner.id].url,
+        title: banner.title,
+        subtitle: banner.subtitle,
+        ctaLabel: banner.ctaLabel,
+        href: banner.href,
+      })),
       heroProductIds: [
         'kids-fun-combo-bubble-gun-lcd-writing-tablet',
         'butterfly-ring-trio',

@@ -106,7 +106,6 @@ export function ProductDetail({ slug, initialProduct, initialRelated }: ProductD
   const purchaseRef = React.useRef<HTMLDivElement>(null);
 
   const outOfStock = product.stock <= 0;
-  const lowStock = product.stock > 0 && product.stock <= 5;
 
   return (
     <>
@@ -205,7 +204,7 @@ export function ProductDetail({ slug, initialProduct, initialRelated }: ProductD
               ) : (
                 <span className="flex items-center gap-2 font-medium text-emerald-600 dark:text-emerald-400">
                   <span className="size-2 rounded-full bg-current" />
-                  {lowStock ? `Only ${product.stock} left in stock` : 'In stock'}
+                  In stock
                 </span>
               )}
             </p>

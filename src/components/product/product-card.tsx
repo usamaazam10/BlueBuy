@@ -53,11 +53,6 @@ function ProductCardImpl({ product, className }: ProductCardProps) {
             {product.badge}
           </Badge>
         )}
-        {product.stock > 0 && product.stock <= 5 && (
-          <span className="bg-background/80 text-foreground absolute top-3 right-3 rounded-full px-2.5 py-0.5 text-xs font-medium backdrop-blur">
-            Only {product.stock} left
-          </span>
-        )}
       </Link>
 
       <div className="flex flex-1 flex-col gap-3 p-4">

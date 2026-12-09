@@ -40,7 +40,7 @@ export function DealsShelf() {
                 </span>
               }
               title="Today’s best deals"
-              description="Our biggest savings right now — while stock lasts."
+              description="Our biggest savings right now — combos and free gifts included."
               href="/products"
               className="mb-5"
             />

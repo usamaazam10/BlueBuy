@@ -161,5 +161,37 @@
     "height": 1200,
     "format": "jpg",
     "bytes": 149307
+  },
+  "hero-jewellery-free-ring": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796820573/bluebuy/banners/hero-jewellery-free-ring_ah6vsh.jpg",
+    "publicId": "bluebuy/banners/hero-jewellery-free-ring_ah6vsh",
+    "width": 1600,
+    "height": 800,
+    "format": "jpg",
+    "bytes": 119537
+  },
+  "hero-kids-fun-combo": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796820575/bluebuy/banners/hero-kids-fun-combo_y6vfim.jpg",
+    "publicId": "bluebuy/banners/hero-kids-fun-combo_y6vfim",
+    "width": 1600,
+    "height": 800,
+    "format": "jpg",
+    "bytes": 114667
+  },
+  "hero-gadgets-free-cleaner": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796820577/bluebuy/banners/hero-gadgets-free-cleaner_pmzgiv.jpg",
+    "publicId": "bluebuy/banners/hero-gadgets-free-cleaner_pmzgiv",
+    "width": 1600,
+    "height": 800,
+    "format": "jpg",
+    "bytes": 103718
+  },
+  "hero-trimmer-twin-pack": {
+    "url": "https://res.cloudinary.com/lpp2kaoy/image/upload/v1796820578/bluebuy/banners/hero-trimmer-twin-pack_d3487f.jpg",
+    "publicId": "bluebuy/banners/hero-trimmer-twin-pack_d3487f",
+    "width": 1600,
+    "height": 800,
+    "format": "jpg",
+    "bytes": 112966
   }
 }

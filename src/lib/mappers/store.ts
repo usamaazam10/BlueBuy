@@ -82,7 +82,6 @@ function isOnSale(product: Product): boolean {
 function deriveBadge(product: Product, createdAtMs: number): ProductBadge | undefined {
   if (isOnSale(product)) return 'Sale';
   if (product.featured) return 'Featured';
-  if (product.stock > 0 && product.stock <= 5) return 'Limited';
   // "New" = created within the last 30 days (when a timestamp is available).
   const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
   if (createdAtMs > 0 && Date.now() - createdAtMs < THIRTY_DAYS) return 'New';
