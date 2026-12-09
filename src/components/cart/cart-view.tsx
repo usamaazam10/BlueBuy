@@ -7,6 +7,7 @@ import { useCart } from '@/context/cart-context';
 import { Container } from '@/components/layout/container';
 import { Button } from '@/components/ui/button';
 import { TrustSignals } from '@/components/common/trust-signals';
+import { CartAddOns } from './cart-add-ons';
 import { CartEmpty } from './cart-empty';
 import { CartLineItem } from './cart-line-item';
 import { CartSummary } from './cart-summary';
@@ -68,6 +69,8 @@ export function CartView() {
               ))}
             </AnimatePresence>
           </ul>
+
+          <CartAddOns className="mt-6 max-w-md" />
 
           <div className="mt-6">
             <Button asChild variant="ghost" className="text-muted-foreground -ml-3">

@@ -6,7 +6,7 @@ import { Trash2 } from 'lucide-react';
 import { useCart } from '@/context/cart-context';
 import { Drawer } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
-import { CartEmpty, CartLineItem, CartSummary } from '@/components/cart';
+import { CartAddOns, CartEmpty, CartLineItem, CartSummary } from '@/components/cart';
 
 /**
  * Slide-over cart. Reads everything from the cart context, so it stays in sync
@@ -27,13 +27,16 @@ export function CartDrawer() {
         <CartEmpty onNavigate={closeDrawer} />
       ) : (
         <>
-          <ul className="divide-border flex-1 divide-y overflow-y-auto px-5">
-            <AnimatePresence initial={false}>
-              {items.map((item) => (
-                <CartLineItem key={item.id} item={item} onNavigate={closeDrawer} />
-              ))}
-            </AnimatePresence>
-          </ul>
+          <div className="flex-1 overflow-y-auto">
+            <ul className="divide-border divide-y px-5">
+              <AnimatePresence initial={false}>
+                {items.map((item) => (
+                  <CartLineItem key={item.id} item={item} onNavigate={closeDrawer} />
+                ))}
+              </AnimatePresence>
+            </ul>
+            <CartAddOns className="px-5 pt-2 pb-5" />
+          </div>
 
           <footer className="border-border space-y-4 border-t p-5">
             <CartSummary totals={totals} />
