@@ -91,14 +91,14 @@ export function OrderSuccess({ order }: { order: Order }) {
             <Button
               asChild
               size="lg"
-              className="flex-1 bg-[#25D366] text-white hover:bg-[#1eb455] dark:text-white"
+              className="w-full bg-[#25D366] text-white hover:bg-[#1eb455] sm:flex-1 dark:text-white"
             >
               <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="size-4" /> Contact on WhatsApp
               </a>
             </Button>
           )}
-          <Button asChild variant="outline" size="lg" className="flex-1">
+          <Button asChild variant="outline" size="lg" className="w-full sm:flex-1">
             <Link href="/products">
               Continue shopping <ArrowRight className="size-4" />
             </Link>

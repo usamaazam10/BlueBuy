@@ -50,7 +50,7 @@ export function AnnouncementBar() {
         type="button"
         onClick={dismiss}
         aria-label="Dismiss announcement"
-        className="absolute top-1/2 right-3 flex size-6 -translate-y-1/2 items-center justify-center rounded-full transition-colors hover:bg-black/10"
+        className="absolute top-1/2 right-1.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-full transition-colors hover:bg-black/10 sm:right-3 sm:size-6"
       >
         <X className="size-4" />
       </button>

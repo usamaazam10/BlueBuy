@@ -57,7 +57,7 @@ export function Footer() {
               <p className="text-muted-foreground max-w-xs text-sm">{footer!.tagline}</p>
             )}
             <div>
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="outline" size="sm" className="h-11 sm:h-9">
                 <Link href="/products">
                   Browse products <ArrowRight className="size-4" />
                 </Link>
@@ -73,12 +73,12 @@ export function Footer() {
               className="flex flex-col gap-3"
             >
               <h3 className="text-sm font-semibold">{column.title}</h3>
-              <ul className="flex flex-col gap-2.5">
+              <ul className="flex flex-col gap-1 sm:gap-2.5">
                 {column.links.map((link, index) => (
                   <li key={`${link.label}-${index}`}>
                     <Link
                       href={link.href || '#'}
-                      className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                      className="text-muted-foreground hover:text-foreground inline-block py-1.5 text-sm transition-colors sm:py-0"
                     >
                       {link.label}
                     </Link>
@@ -102,7 +102,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="text-muted-foreground hover:text-foreground hover:bg-secondary flex size-9 items-center justify-center rounded-full transition-colors"
+                  className="text-muted-foreground hover:text-foreground hover:bg-secondary flex size-11 items-center justify-center rounded-full transition-colors sm:size-9"
                 >
                   <Icon className="size-[18px]" />
                 </a>

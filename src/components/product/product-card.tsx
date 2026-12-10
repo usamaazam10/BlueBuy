@@ -89,7 +89,7 @@ function ProductCardImpl({ product, className }: ProductCardProps) {
           outOfStock={outOfStock}
           variant="outline"
           size="sm"
-          className="relative z-10 mt-1 w-full"
+          className="relative z-10 mt-1 h-11 w-full sm:h-9"
         />
       </div>
     </motion.article>

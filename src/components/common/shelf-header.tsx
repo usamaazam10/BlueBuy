@@ -42,7 +42,7 @@ export function ShelfHeader({
       {href && (
         <Link
           href={href}
-          className="text-brand hover:bg-brand/10 focus-visible:ring-ring group flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors outline-none focus-visible:ring-2"
+          className="text-brand hover:bg-brand/10 focus-visible:ring-ring group flex shrink-0 items-center gap-1 rounded-full px-3 py-2.5 text-sm font-semibold transition-colors outline-none focus-visible:ring-2 sm:py-1.5"
         >
           {linkLabel}
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />

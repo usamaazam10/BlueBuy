@@ -200,7 +200,12 @@ export function CheckoutView() {
   return (
     <Container className="py-12 sm:py-16">
       <div className="mb-8">
-        <Button asChild variant="ghost" size="sm" className="text-muted-foreground mb-3 -ml-3">
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="text-muted-foreground mb-3 -ml-3 h-11 sm:h-9"
+        >
           <Link href="/cart">
             <ArrowLeft className="size-4" /> Back to cart
           </Link>

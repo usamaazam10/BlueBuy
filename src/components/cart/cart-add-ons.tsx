@@ -107,7 +107,7 @@ export function CartAddOns({ className }: CartAddOnsProps) {
                 size="sm"
                 onClick={() => addItem(product, 1)}
                 aria-label={`Add ${product.title} to your order`}
-                className="shrink-0"
+                className="h-11 shrink-0 sm:h-9"
               >
                 <Plus aria-hidden />
                 Add

@@ -82,7 +82,7 @@ export function CartLineItem({ item, variant = 'compact', onNavigate }: CartLine
             type="button"
             onClick={() => removeItem(item.id)}
             aria-label={`Remove ${item.title} from cart`}
-            className="text-muted-foreground hover:bg-secondary hover:text-destructive -m-1.5 flex size-9 shrink-0 items-center justify-center rounded-full transition-colors"
+            className="text-muted-foreground hover:bg-secondary hover:text-destructive -m-2.5 flex size-11 shrink-0 items-center justify-center rounded-full transition-colors sm:-m-1.5 sm:size-9"
           >
             <Trash2 className="size-4" />
           </button>

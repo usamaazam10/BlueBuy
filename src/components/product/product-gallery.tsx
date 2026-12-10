@@ -119,7 +119,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
               type="button"
               onClick={() => go(-1)}
               aria-label="Previous image"
-              className="text-foreground absolute top-1/2 left-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 shadow-sm backdrop-blur transition-opacity hover:bg-white sm:opacity-0 sm:group-hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+              className="text-foreground absolute top-1/2 left-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 shadow-sm backdrop-blur transition-opacity hover:bg-white max-sm:size-11 sm:opacity-0 sm:group-hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -127,7 +127,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
               type="button"
               onClick={() => go(1)}
               aria-label="Next image"
-              className="text-foreground absolute top-1/2 right-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 shadow-sm backdrop-blur transition-opacity hover:bg-white sm:opacity-0 sm:group-hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+              className="text-foreground absolute top-1/2 right-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 shadow-sm backdrop-blur transition-opacity hover:bg-white max-sm:size-11 sm:opacity-0 sm:group-hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
             >
               <ChevronRight className="size-4" />
             </button>

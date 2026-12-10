@@ -269,7 +269,8 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
                 aria-label={`Slide ${i + 1} of ${slides.length}`}
                 onClick={() => setState([i, i >= index ? 1 : -1])}
                 className={cn(
-                  'h-2 rounded-full transition-all duration-300',
+                  // The dot is small; the invisible ::after widens what a thumb can hit.
+                  'relative h-2 rounded-full transition-all duration-300 after:absolute after:-inset-x-[3px] after:-inset-y-4 after:content-[""]',
                   i === index ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
                 )}
               />
@@ -379,7 +380,7 @@ function TopDealsPanel({ products }: { products: StoreProduct[] }) {
             outOfStock={product.stock <= 0}
             variant="brand"
             size="sm"
-            className="w-full"
+            className="h-11 w-full sm:h-9"
           />
         </motion.div>
       </AnimatePresence>

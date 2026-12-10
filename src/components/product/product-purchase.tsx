@@ -61,7 +61,7 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
           openDrawerOnAdd
           variant="brand"
           size="lg"
-          className="flex-1"
+          className="w-full sm:flex-1"
         />
         <Button
           type="button"
@@ -69,7 +69,7 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
           size="lg"
           onClick={() => buyNow(quantity)}
           disabled={outOfStock || buyingNow}
-          className="flex-1"
+          className="w-full sm:flex-1"
         >
           {buyingNow ? 'Redirecting…' : 'Buy it now'}
         </Button>
