@@ -34,6 +34,7 @@ import {
   type DocumentData,
   type Firestore,
   type QueryDocumentSnapshot,
+  type Timestamp,
   type Transaction,
 } from 'firebase/firestore';
 import { getDb, AppError, withAppError } from '@/firebase';
@@ -49,6 +50,7 @@ import {
   orderDeliverySchema,
   orderStatusSchema,
 } from '@/lib/validations';
+import { pruneUndefined } from './shared';
 
 /** Firestore collection reference for orders. */
 function ordersCollection() {
@@ -62,22 +64,17 @@ function fromSnapshot(snapshot: QueryDocumentSnapshot<DocumentData>): Order {
 }
 
 /**
- * Recursively drop `undefined` properties. Firestore rejects `undefined`
- * values, so optional fields (email, notes, item image) must be absent rather
- * than set to `undefined` before a write.
+ * When the order was placed, for ledger entries posted later.
+ *
+ * Orders written before the timestamp fix stored `createdAt` as a flattened
+ * placeholder object rather than a Timestamp; copying that into the ledger
+ * would spread the corruption, so anything without `toDate` falls back to now.
  */
-function pruneUndefined<T>(value: T): T {
-  if (Array.isArray(value)) {
-    return value.map((item) => pruneUndefined(item)) as unknown as T;
-  }
-  if (value && typeof value === 'object') {
-    const out: Record<string, unknown> = {};
-    for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
-      if (val !== undefined) out[key] = pruneUndefined(val);
-    }
-    return out as T;
-  }
-  return value;
+function placedAt(order: Order) {
+  const created = order.createdAt as unknown;
+  return created && typeof (created as { toDate?: unknown }).toDate === 'function'
+    ? (created as Timestamp)
+    : serverTimestamp();
 }
 
 /** A physical product an order moves stock for, read inside a transaction. */
@@ -414,7 +411,7 @@ export const OrderRepository = {
                 entry.viaBundles.length > 0 ? 'Sold at checkout (bundle)' : 'Sold at checkout',
               notes: '',
               createdBy: actor,
-              occurredAt: order.createdAt ?? serverTimestamp(),
+              occurredAt: placedAt(order),
               createdAt: serverTimestamp(),
               updatedAt: serverTimestamp(),
             })
@@ -533,7 +530,7 @@ export const OrderRepository = {
                   entry.viaBundles.length > 0 ? 'Sold at checkout (bundle)' : 'Sold at checkout',
                 notes: '',
                 createdBy: actor,
-                occurredAt: order.createdAt ?? serverTimestamp(),
+                occurredAt: placedAt(order),
                 createdAt: serverTimestamp(),
                 updatedAt: serverTimestamp(),
               })

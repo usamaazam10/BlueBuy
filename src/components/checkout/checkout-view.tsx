@@ -121,6 +121,12 @@ export function CheckoutView() {
         if (key && !fieldErrors[key]) fieldErrors[key] = issue.message;
       }
       setErrors(fieldErrors);
+      // On phones the submit button is pinned to the bottom, often far from the
+      // field that failed — take the shopper to it.
+      const firstInvalid = (Object.keys(EMPTY_FORM) as (keyof FormState)[]).find(
+        (key) => fieldErrors[key]
+      );
+      if (firstInvalid) document.getElementById(firstInvalid)?.focus();
       return;
     }
     setErrors({});
@@ -206,7 +212,39 @@ export function CheckoutView() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit} noValidate className="pb-28 lg:pb-0">
+        {/* Phones: the total comes first. The full summary sits below a long
+            form, and a shopper who meets the delivery fee only after typing
+            their address tends to leave. */}
+        <div className="bg-card border-border mb-8 rounded-2xl border p-4 lg:hidden">
+          <ul className="flex flex-col gap-1.5 text-sm">
+            {items.map((item) => (
+              <li key={item.id} className="flex items-center justify-between gap-3">
+                <span className="min-w-0 truncate">
+                  {item.title}
+                  <span className="text-muted-foreground"> × {item.quantity}</span>
+                </span>
+                <span className="tabular-nums">{formatPrice(item.unitPrice * item.quantity)}</span>
+              </li>
+            ))}
+            {totals.shippingLabel !== null && (
+              <li className="text-muted-foreground flex items-center justify-between gap-3">
+                <span>{totals.shippingLabel}</span>
+                <span className="tabular-nums">
+                  {totals.freeShipping ? 'Free' : formatPrice(totals.shipping)}
+                </span>
+              </li>
+            )}
+          </ul>
+          <div className="border-border mt-3 flex items-center justify-between border-t pt-3">
+            <span className="font-semibold">Total</span>
+            <span className="text-lg font-semibold tabular-nums">{formatPrice(totals.total)}</span>
+          </div>
+          <p className="text-muted-foreground mt-1 text-xs">
+            Cash on delivery — pay when your parcel arrives.
+          </p>
+        </div>
+
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px]">
           {/* Delivery details */}
           <div className="flex flex-col gap-5">
@@ -288,7 +326,7 @@ export function CheckoutView() {
           </div>
 
           {/* Order summary */}
-          <aside className="h-fit lg:sticky lg:top-36">
+          <aside className="hidden h-fit lg:sticky lg:top-36 lg:block">
             <div className="bg-card border-border rounded-2xl border p-6">
               <h2 className="mb-4 text-lg font-semibold">Order summary</h2>
 
@@ -342,6 +380,26 @@ export function CheckoutView() {
               </CartSummary>
             </div>
           </aside>
+        </div>
+
+        {/* Phones: "Place order" with the total stays on screen, so the
+            shopper never has to scroll past the form to find it. Leaves room
+            on the right for the floating WhatsApp button. */}
+        <div className="bg-background/95 border-border fixed inset-x-0 bottom-0 z-30 border-t pt-3 pr-20 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-4 backdrop-blur lg:hidden">
+          {submitError && (
+            <p className="text-destructive mb-2 flex items-start gap-1.5 text-xs" role="alert">
+              <AlertCircle className="mt-0.5 size-3.5 shrink-0" /> {submitError}
+            </p>
+          )}
+          <Button type="submit" variant="brand" size="lg" className="w-full" disabled={submitting}>
+            {submitting ? (
+              <>
+                <Loader2 className="size-4 animate-spin" /> Placing order…
+              </>
+            ) : (
+              <>Place order · {formatPrice(totals.total)}</>
+            )}
+          </Button>
         </div>
       </form>
     </Container>

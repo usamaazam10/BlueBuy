@@ -278,6 +278,18 @@ describe('§3 order → inventory', () => {
     expect((await stockOf('p1')).stock).toBe(7);
   });
 
+  it('stores createdAt as a real server timestamp, not a placeholder object', async () => {
+    await seedProduct('p1', { stock: 10 });
+    await OrderRepository.create(
+      'BB-TS',
+      orderInput([{ productId: 'p1', quantity: 1, unitPrice: 1000 }])
+    );
+    const snap = await getDoc(doc(getDb(), COLLECTIONS.orders, 'BB-TS'));
+    const createdAt = snap.get('createdAt');
+    expect(typeof createdAt?.toDate).toBe('function');
+    expect(createdAt).not.toHaveProperty('_methodName');
+  });
+
   it('status changes do NOT decrement again', async () => {
     await seedProduct('p1', { stock: 10 });
     await OrderRepository.create(

@@ -22,6 +22,10 @@ import { TrustSignals } from '@/components/common/trust-signals';
 import { BLUEBUY_COLLECTION, isCollectionProduct } from '@/lib/collection';
 import { track } from '@/lib/analytics/tracker';
 import { metaCommerceParams, trackMetaEvent } from '@/lib/analytics/meta-pixel';
+import { CHECKOUT_PRICING_CONFIG } from '@/lib/order';
+
+/** Flat delivery added at checkout, shown beside the price so it never surprises. */
+const checkoutDelivery = CHECKOUT_PRICING_CONFIG.shipping;
 
 const BADGE_VARIANT = {
   Sale: 'sale',
@@ -190,6 +194,12 @@ export function ProductDetail({ slug, initialProduct, initialRelated }: ProductD
                 </>
               )}
             </div>
+            {checkoutDelivery && (
+              <p className="text-muted-foreground -mt-4 text-sm">
+                + {formatPrice(checkoutDelivery.flatRate)} delivery · total{' '}
+                {formatPrice(product.price + checkoutDelivery.flatRate)}, cash on delivery
+              </p>
+            )}
 
             {summary && (
               <p className="text-muted-foreground text-pretty whitespace-pre-line">{summary}</p>
